@@ -66,7 +66,24 @@ namespace MidnightScratch
             OnDeviceModeChanged?.Invoke(mode);
         }
 
+        /// <summary>Scripted pointer used by the showcase/trailer recorder to scratch like a real player.</summary>
+        public bool PuppetActive;
+        public Vector2 PuppetPos;
+        public bool PuppetHeld;
+        public float PuppetMove;
+
         private void Update()
+        {
+            UpdateDevices();
+            if (PuppetActive)
+            {
+                PointerScreenPos = PuppetPos;
+                IsScratchHeld = PuppetHeld;
+                if (PuppetMove != 0f) MoveHorizontal = PuppetMove;
+            }
+        }
+
+        private void UpdateDevices()
         {
             // Clear per-frame edges
             ScratchJustPressed = false;

@@ -32,7 +32,10 @@ namespace MidnightScratch
     public class ScratchEngine
     {
         public readonly GameConfigData Config;
-        private readonly System.Random _rng;
+        private System.Random _rng;
+
+        /// <summary>Showcase/trailer only: make the next rolls deterministic.</summary>
+        public void Reseed(int seed) { _rng = new System.Random(seed); }
 
         public ScratchEngine(GameConfigData config, int? seed = null)
         {

@@ -30,7 +30,23 @@ namespace MidnightScratch
         private RectTransform _playAreaRect;
         private RawImage _foilImage;
         private Texture2D _foilTex;
-        private Color32[] _foilPixels;
+        private Color32[] _foilPixels;     // displayed foil (base + torn-edge lighting + cast shadows)
+        private Color32[] _foilBase;       // pristine foil art; alpha 0 = never foil
+        private bool[] _foilMask;          // true = foil still on the card
+        private Color32[] _ramp;           // dark, mid, light, glint of the current foil
+        private int _dirtyMinX, _dirtyMinY, _dirtyMaxX, _dirtyMaxY;
+        private Vector2Int _playOrigin;    // play window top-left inside the card (native px)
+        private struct Erased { public int x, y; public Color32 c; }
+        private readonly List<Erased> _erased = new List<Erased>(256);
+        private float _flakeDebt;
+        private float _winBlinkTimer;
+
+        /// <summary>Shared stage-space shavings layer (set by the counter). Card top-left in stage art px.</summary>
+        public ScratchShavingsFx Shavings;
+        public Vector2Int StageOrigin;
+        /// <summary>&gt;0 while the coin is biting into foil; the counter uses it to make the coin chatter.</summary>
+        public float BiteTimer { get; private set; }
+        public Vector2 LastStrokeDir { get; private set; }
         private int _texW = 80, _texH = 66;
         private bool _foilDirty;
 
@@ -118,6 +134,7 @@ namespace MidnightScratch
 
         public void LoadCard(ScratchCardRoll roll)
         {
+            _winBlinkTimer = 0f;
             ActiveRoll = roll;
             IsCompleted = false;
             _lastScratchPx = null;
@@ -133,6 +150,8 @@ namespace MidnightScratch
             UIStyleHelper.PlaceIn(_playAreaRect, play.x, play.y, play.width, play.height);
             _texW = Mathf.Max(8, play.width);
             _texH = Mathf.Max(8, play.height);
+            _playOrigin = new Vector2Int(play.x, play.y);
+            Shavings?.BlowAway(new RectInt(StageOrigin.x, StageOrigin.y, CardW, CardH));
 
             _holoGlow.enabled = roll.isHoloFoil;
             _holoBadge.gameObject.SetActive(roll.isHoloFoil);
@@ -251,11 +270,14 @@ namespace MidnightScratch
                 if (_foilTex != null) Destroy(_foilTex);
                 _foilTex = new Texture2D(_texW, _texH, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
                 _foilPixels = new Color32[_texW * _texH];
+                _foilBase = new Color32[_texW * _texH];
+                _foilMask = new bool[_texW * _texH];
                 _foilImage.texture = _foilTex;
             }
             for (int i = 0; i < _foilPixels.Length; i++) _foilPixels[i] = new Color32(0, 0, 0, 0);
 
             var ramp = FoilRamp(card.foilColor);
+            _ramp = ramp;
             Color32 ink = (Color32)Pal.Ink;
             foreach (var r in _spotPx)
             {
@@ -291,9 +313,130 @@ namespace MidnightScratch
                         _foilPixels[y * _texW + x] = col;
                     }
             }
+            for (int i = 0; i < _foilPixels.Length; i++)
+            {
+                _foilBase[i] = _foilPixels[i];
+                _foilMask[i] = _foilPixels[i].a > 0;
+            }
             _foilTex.SetPixels32(_foilPixels);
             _foilTex.Apply(false);
             _foilDirty = false;
+            ResetDirtyBox();
+        }
+
+        void ResetDirtyBox() { _dirtyMinX = _dirtyMinY = int.MaxValue; _dirtyMaxX = _dirtyMaxY = int.MinValue; }
+
+        bool IsHole(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= _texW || y >= _texH) return false;
+            int i = y * _texW + x;
+            return _foilBase[i].a > 0 && !_foilMask[i];
+        }
+
+        bool IsFoil(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= _texW || y >= _texH) return false;
+            return _foilMask[y * _texW + x];
+        }
+
+        /// <summary>
+        /// Re-light the torn foil around fresh scratches (light from the top-left, texture y up):
+        /// foil whose hole is above/left catches the light, foil whose hole is below/right is in shade,
+        /// and the raised foil casts a 1px shadow onto the card art at the hole's top-left rim.
+        /// </summary>
+        void RelightDirtyBox()
+        {
+            if (_dirtyMaxX < _dirtyMinX) return;
+            int x0 = Mathf.Max(0, _dirtyMinX - 1), x1 = Mathf.Min(_texW - 1, _dirtyMaxX + 1);
+            int y0 = Mathf.Max(0, _dirtyMinY - 1), y1 = Mathf.Min(_texH - 1, _dirtyMaxY + 1);
+            Color32 ink = (Color32)Pal.Ink;
+            Color32 cast = (Color32)Pal.A(Pal.Ink, 0.42f);
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    int i = y * _texW + x;
+                    Color32 b = _foilBase[i];
+                    if (b.a == 0) { _foilPixels[i] = b; continue; }
+                    if (_foilMask[i])
+                    {
+                        Color32 col = b;
+                        bool isInk = b.r == ink.r && b.g == ink.g && b.b == ink.b;
+                        if (!isInk)
+                        {
+                            bool lit = IsHole(x, y + 1) || IsHole(x - 1, y);
+                            bool shade = IsHole(x, y - 1) || IsHole(x + 1, y);
+                            if (lit) col = (((x * 5 + y * 3) & 7) == 0) ? _ramp[3] : _ramp[2];
+                            else if (shade) col = _ramp[0];
+                        }
+                        _foilPixels[i] = col;
+                    }
+                    else
+                    {
+                        bool shadowed = IsFoil(x, y + 1) || IsFoil(x - 1, y) || IsFoil(x - 1, y + 1);
+                        _foilPixels[i] = shadowed ? cast : new Color32(0, 0, 0, 0);
+                    }
+                }
+            ResetDirtyBox();
+        }
+
+        Vector2 TexToStage(float tx, float ty) =>
+            new Vector2(StageOrigin.x + _playOrigin.x + tx, StageOrigin.y + _playOrigin.y + (_texH - 1 - ty));
+
+        /// <summary>Turn this frame's erased foil pixels into flying shavings and latex dust.</summary>
+        void ThrowShavings(Vector2 stageDir, float force)
+        {
+            if (Shavings == null || _erased.Count == 0) { _erased.Clear(); return; }
+            float mult = _settings != null ? _settings.ParticleMultiplier : 1f;
+            int n = _erased.Count;
+            // fractional accumulator so slow, careful strokes still shed the odd curl
+            _flakeDebt += n * 0.075f * mult;
+            int flakes = Mathf.Min(Mathf.FloorToInt(_flakeDebt), Mathf.RoundToInt(6 * Mathf.Max(0.5f, mult)));
+            _flakeDebt = Mathf.Min(_flakeDebt - flakes, 2f);
+            int dust = UnityEngine.Random.value < 0.35f ? 1 : 0;
+            Color32 ink = (Color32)Pal.Ink;
+            for (int k = 0; k < flakes; k++)
+            {
+                var e = _erased[UnityEngine.Random.Range(0, n)];
+                Color32 face = e.c;
+                if (face.r == ink.r && face.g == ink.g && face.b == ink.b) face = _ramp[0];
+                Color32 back = UnityEngine.Random.value < 0.7f ? (Color32)Pal.Grey4 : (Color32)Pal.Grey5;   // silver latex underside
+                Vector2 p = TexToStage(e.x, e.y);
+                Shavings.Emit(p.x, p.y, face, _ramp[3], back, stageDir, force);
+            }
+            for (int k = 0; k < dust; k++)
+            {
+                var e = _erased[UnityEngine.Random.Range(0, n)];
+                Vector2 p = TexToStage(e.x, e.y);
+                Shavings.EmitDust(p.x, p.y, _ramp[0], stageDir);
+            }
+            _erased.Clear();
+        }
+
+        /// <summary>Peel every remaining bit of foil off in one satisfying puff (card finished / scratch-all).</summary>
+        void PeelRemainingFoil()
+        {
+            if (Shavings == null || _foilMask == null) return;
+            var cands = new List<Erased>();
+            for (int y = 0; y < _texH; y++)
+                for (int x = 0; x < _texW; x++)
+                {
+                    int i = y * _texW + x;
+                    if (_foilMask[i] && _foilBase[i].a > 0) cands.Add(new Erased { x = x, y = y, c = _foilBase[i] });
+                }
+            if (cands.Count == 0) return;
+            float mult = _settings != null ? _settings.ParticleMultiplier : 1f;
+            int count = Mathf.Clamp(Mathf.RoundToInt(cands.Count * 0.035f * mult), 6, Mathf.RoundToInt(70 * Mathf.Max(0.5f, mult)));
+            Vector2 center = TexToStage(_texW * 0.5f, _texH * 0.5f);
+            Color32 ink = (Color32)Pal.Ink;
+            for (int k = 0; k < count; k++)
+            {
+                var e = cands[UnityEngine.Random.Range(0, cands.Count)];
+                Vector2 p = TexToStage(e.x, e.y);
+                Color32 face = e.c;
+                if (face.r == ink.r && face.g == ink.g && face.b == ink.b) face = _ramp[0];
+                Color32 back = UnityEngine.Random.value < 0.7f ? (Color32)Pal.Grey4 : (Color32)Pal.Grey5;
+                Shavings.Emit(p.x, p.y, face, _ramp[3], back, (p - center) + UnityEngine.Random.insideUnitCircle * 6f, 1.5f);
+            }
         }
 
         private void Update()
@@ -330,6 +473,17 @@ namespace MidnightScratch
             }
 
             if (_sparkleCooldown > 0f) _sparkleCooldown -= dt;
+            if (BiteTimer > 0f) BiteTimer -= dt;
+
+            // winning cells blink win/plain a few times, then stay lit
+            if (_winBlinkTimer > 0f && ActiveRoll != null)
+            {
+                _winBlinkTimer -= dt;
+                bool on = _winBlinkTimer <= 0f || Mathf.FloorToInt(_winBlinkTimer * 10f) % 2 == 0;
+                var spr = UIStyleHelper.LoadArt(on ? "ui_spot_win" : "ui_spot");
+                foreach (int idx in ActiveRoll.winningSpotIndices)
+                    if (idx >= 0 && idx < _spotBgs.Count && _spotBgs[idx].sprite != spr) _spotBgs[idx].sprite = spr;
+            }
 
             if (ActiveRoll != null && !IsCompleted && _input != null && _input.IsScratchHeld)
                 TryScratchAtScreenPos(_input.PointerScreenPos);
@@ -338,10 +492,19 @@ namespace MidnightScratch
 
             if (_foilDirty)
             {
+                RelightDirtyBox();
                 _foilTex.SetPixels32(_foilPixels);
                 _foilTex.Apply(false);
                 _foilDirty = false;
             }
+        }
+
+        /// <summary>Screen position of a normalised point (u right, v up) in the scratch window.</summary>
+        public Vector2 PlayToScreen(float u, float v)
+        {
+            var r = _playAreaRect.rect;
+            var local = new Vector2(r.xMin + u * r.width, r.yMin + v * r.height);
+            return RectTransformUtility.WorldToScreenPoint(null, _playAreaRect.TransformPoint(local));
         }
 
         public void TryScratchAtScreenPos(Vector2 screenPos)
@@ -375,9 +538,23 @@ namespace MidnightScratch
                 erased += EraseCircle(pt.x, pt.y, radius);
             }
 
+            // Foil doesn't rub away evenly: now and then the coin catches an edge and tears a flap off ahead of it.
+            if (erased > 0 && UnityEngine.Random.value < 0.22f)
+                erased += TearFlap(cur, cur - prev, radius);
+
+            Vector2 stageDir = new Vector2(cur.x - prev.x, prev.y - cur.y);
+            if (Shavings != null)
+            {
+                Vector2 c = TexToStage(cur.x, cur.y);
+                Shavings.Brush(c, radius, stageDir);
+            }
+
             if (erased > 0)
             {
                 _foilDirty = true;
+                BiteTimer = 0.08f;
+                if (stageDir.sqrMagnitude > 0.01f) LastStrokeDir = stageDir.normalized;
+                ThrowShavings(stageDir.sqrMagnitude > 0.01f ? stageDir : LastStrokeDir, Mathf.Clamp(0.7f + dist * 0.18f, 0.7f, 2f));
                 _audio?.SetScratchActivity(Mathf.Clamp01(0.45f + dist / _texW * 16f));
                 _input?.TriggerRumble(0.08f, 0.14f, 0.05f);
                 if (_sparkleCooldown <= 0f)
@@ -388,6 +565,34 @@ namespace MidnightScratch
                 }
                 CheckSpotClearance();
             }
+        }
+
+        /// <summary>Tear a ragged 3-7 px flap of foil just ahead of the coin (random walk along the stroke).</summary>
+        private int TearFlap(Vector2 c, Vector2 dirTex, float r)
+        {
+            Vector2 d = dirTex.sqrMagnitude > 0.01f ? dirTex.normalized : UnityEngine.Random.insideUnitCircle.normalized;
+            float px = c.x + d.x * (r + 0.5f), py = c.y + d.y * (r + 0.5f);
+            int len = UnityEngine.Random.Range(3, 8), torn = 0;
+            for (int k = 0; k < len; k++)
+            {
+                int x = Mathf.RoundToInt(px), y = Mathf.RoundToInt(py);
+                if (x < 0 || y < 0 || x >= _texW || y >= _texH) break;
+                int idx = y * _texW + x;
+                if (_foilMask[idx] && _foilBase[idx].a > 0)
+                {
+                    _foilMask[idx] = false;
+                    _foilPixels[idx].a = 0;
+                    _erased.Add(new Erased { x = x, y = y, c = _foilBase[idx] });
+                    if (x < _dirtyMinX) _dirtyMinX = x; if (x > _dirtyMaxX) _dirtyMaxX = x;
+                    if (y < _dirtyMinY) _dirtyMinY = y; if (y > _dirtyMaxY) _dirtyMaxY = y;
+                    torn++;
+                }
+                // wander sideways a little so the tear is jagged
+                px += d.x + UnityEngine.Random.Range(-0.8f, 0.8f);
+                py += d.y + UnityEngine.Random.Range(-0.8f, 0.8f);
+            }
+            if (torn >= 3) _flakeDebt += 1f;   // a torn flap always sheds a curl
+            return torn;
         }
 
         /// <summary>Erase a pixel disc; the rim is ragged (hash-based) so scratches look torn, not drawn by a compass.</summary>
@@ -406,7 +611,15 @@ namespace MidnightScratch
                     if (d2 > r2) continue;
                     if (d2 > r2 * 0.6f && (((x * 7 + y * 13) ^ (x * y)) & 3) == 0) continue;
                     int idx = y * _texW + x;
-                    if (_foilPixels[idx].a > 0) { _foilPixels[idx].a = 0; erased++; }
+                    if (_foilMask[idx])
+                    {
+                        _foilMask[idx] = false;
+                        _foilPixels[idx].a = 0;
+                        erased++;
+                        if (_foilBase[idx].a > 0) _erased.Add(new Erased { x = x, y = y, c = _foilBase[idx] });
+                        if (x < _dirtyMinX) _dirtyMinX = x; if (x > _dirtyMaxX) _dirtyMaxX = x;
+                        if (y < _dirtyMinY) _dirtyMinY = y; if (y > _dirtyMaxY) _dirtyMaxY = y;
+                    }
                 }
             }
             return erased;
@@ -414,9 +627,34 @@ namespace MidnightScratch
 
         private void ClearSpot(RectInt r)
         {
+            // the last flaps of foil on a revealed spot flick off as shavings too
+            if (Shavings != null)
+            {
+                float mult = _settings != null ? _settings.ParticleMultiplier : 1f;
+                Vector2 c = TexToStage(r.center.x, r.center.y);
+                for (int y = r.yMin; y < r.yMax; y++)
+                    for (int x = r.xMin; x < r.xMax; x++)
+                    {
+                        int i = y * _texW + x;
+                        if (!_foilMask[i] || _foilBase[i].a == 0) continue;
+                        if (UnityEngine.Random.value > 0.08f * mult) continue;
+                        Vector2 p = TexToStage(x, y);
+                        Color32 back = UnityEngine.Random.value < 0.7f ? (Color32)Pal.Grey4 : (Color32)Pal.Grey5;
+                        Color32 face = _foilBase[i];
+                        Color32 ink = (Color32)Pal.Ink;
+                        if (face.r == ink.r && face.g == ink.g && face.b == ink.b) face = _ramp[0];
+                        Shavings.Emit(p.x, p.y, face, _ramp[3], back, (p - c) + LastStrokeDir * 3f, 1.1f);
+                    }
+            }
             for (int y = r.yMin; y < r.yMax; y++)
                 for (int x = r.xMin; x < r.xMax; x++)
-                    _foilPixels[y * _texW + x].a = 0;
+                {
+                    int i = y * _texW + x;
+                    _foilMask[i] = false;
+                    _foilPixels[i].a = 0;
+                }
+            if (r.xMin < _dirtyMinX) _dirtyMinX = r.xMin; if (r.xMax - 1 > _dirtyMaxX) _dirtyMaxX = r.xMax - 1;
+            if (r.yMin < _dirtyMinY) _dirtyMinY = r.yMin; if (r.yMax - 1 > _dirtyMaxY) _dirtyMaxY = r.yMax - 1;
             _foilDirty = true;
         }
 
@@ -435,7 +673,7 @@ namespace MidnightScratch
                     for (int x = r.xMin + 1; x < r.xMax - 1; x++)
                     {
                         total++;
-                        if (_foilPixels[y * _texW + x].a == 0) clear++;
+                        if (!_foilMask[y * _texW + x]) clear++;
                     }
 
                 if (total > 0 && (float)clear / total >= threshold)
@@ -483,7 +721,8 @@ namespace MidnightScratch
         public void InstantScratchAll()
         {
             if (ActiveRoll == null || IsCompleted) return;
-            for (int i = 0; i < _foilPixels.Length; i++) _foilPixels[i].a = 0;
+            PeelRemainingFoil();
+            for (int i = 0; i < _foilPixels.Length; i++) { _foilPixels[i].a = 0; _foilMask[i] = false; }
             _foilTex.SetPixels32(_foilPixels);
             _foilTex.Apply(false);
             _foilDirty = false;
@@ -496,7 +735,8 @@ namespace MidnightScratch
             if (IsCompleted) return;
             IsCompleted = true;
 
-            for (int i = 0; i < _foilPixels.Length; i++) _foilPixels[i].a = 0;
+            PeelRemainingFoil();
+            for (int i = 0; i < _foilPixels.Length; i++) { _foilPixels[i].a = 0; _foilMask[i] = false; }
             _foilTex.SetPixels32(_foilPixels);
             _foilTex.Apply(false);
 
@@ -509,6 +749,7 @@ namespace MidnightScratch
                 }
             }
 
+            _winBlinkTimer = ActiveRoll.winningSpotIndices.Count > 0 ? 0.9f : 0f;
             _resultStrip.gameObject.SetActive(true);
             if (ActiveRoll.totalPayout > 0)
             {

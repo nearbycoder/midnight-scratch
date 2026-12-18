@@ -42,7 +42,7 @@ BTN_RAMPS = {
 }
 
 
-def button(name, ramp, pressed=False):
+def button(name, ramp, pressed=False, hover=False):
     w, h = 20, 18
     img = canvas(w, h)
     dark, base, light = ramp[0], ramp[min(2, len(ramp) - 1)] if name in ("gold", "lime", "teal", "paper") else ramp[1], None
@@ -52,6 +52,14 @@ def button(name, ramp, pressed=False):
         fill = ramp[1]
     hi = lighter(fill) if lighter(fill) != fill else ramp[-1]
     lo = darker(fill)
+    gloss = False
+    if hover:
+        if name in ("gold", "lime", "teal", "paper", "orng"):
+            gloss = True  # bright keys: keep face, add a 2px white-hot gloss rim
+            hi = lighter(hi) if lighter(hi) != hi else C.white
+        else:  # dark keys: face steps one shade brighter
+            lo, fill = fill, hi
+            hi = lighter(hi) if lighter(hi) != hi else C.white
     lip = 0 if pressed else 3
     top = 3 - lip if pressed else 0
     # outer ink
@@ -62,10 +70,13 @@ def button(name, ramp, pressed=False):
     rrect(img, 1, top + 1, w - 2, h - top - 2 - lip, fill, 1)
     hline(img, 2, top + 1, w - 4, hi)
     vline(img, 1, top + 2, h - top - 4 - lip, hi)
+    if gloss:
+        hline(img, 3, top + 2, w - 6, lighter(fill) if lighter(fill) != fill else C.white)
+        vline(img, w - 2, top + 2, h - top - 4 - lip, hi)
     # face bottom crease
     if lip:
         hline(img, 2, h - 2 - lip, w - 4, lo)
-    key = f"ui_btn_{name}" + ("_p" if pressed else "")
+    key = f"ui_btn_{name}" + ("_p" if pressed else "_h" if hover else "")
     out(img, key, (6, 7, 6, 6))
 
 
@@ -283,6 +294,7 @@ if __name__ == "__main__":
     for n, r in BTN_RAMPS.items():
         button(n, r)
         button(n, r, pressed=True)
+        button(n, r, hover=True)
     for n in ("lime", "pink", "blue", "gold", "red", "purp", "teal", "orng", "paper", "ink"):
         row(n, BTN_RAMPS[n])
     inset("ui_inset")

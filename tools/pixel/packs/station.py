@@ -1160,27 +1160,34 @@ def bg_gas_station():
     hline(img, 0, CEIL + 3, W, C.ink)
     # ---------------- floor
     floor(img, a=C.ink2, b=C.ink3)
-    # ---------------- light pools (banded) under each tube
-    for cx, peak in ((96, 0.5), (240, 0.24), (384, 0.5)):
-        pool(img, cx - 90, CEIL + 4, cx + 90, 147, cone(cx, CEIL + 4, 30, 62, 206, peak), only=(C.ink2, C.ink1))
+    # ---------------- light pools (banded) under each pendant tube
+    TUBE_Y = 46                                   # hangs below the soffit so it reads under the HUD strip
+    for cx, peak in ((96, 0.5), (240, 0.3), (384, 0.5)):
+        pool(img, cx - 90, TUBE_Y + 4, cx + 90, 147, cone(cx, TUBE_Y + 4, 32, 62, 206, peak), only=(C.ink2, C.ink1))
+        # soft halo hugging the fixture
+        pool(img, cx - 46, TUBE_Y - 6, cx + 46, TUBE_Y + 14, oval(cx, TUBE_Y + 4, 44, 10, 0.7), t_solid=0.32, t_dith=0.16,
+             only=(C.ink2, C.ink1))
         pool(img, cx - 110, FLOOR_Y, cx + 110, H, oval(cx, 240, 96, 28, peak * 0.9))
-    # ---------------- fluorescent tubes (one flickering)
-    for cx, flick in ((96, False), (240, True), (384, False)):
-        vline(img, cx - 24, 0, 26, C.ink2); vline(img, cx + 24, 0, 26, C.ink2)
-        rect(img, cx - 34, 25, 68, 6, C.ink)
-        rect(img, cx - 33, 26, 66, 4, C.ink3)
-        hline(img, cx - 33, 26, 66, C.grey4)
-        rect(img, cx - 31, 30, 62, 3, C.ink)
-        if flick:
-            for x in range(cx - 30, cx + 30):
-                seg = (x - (cx - 30)) // 6
-                px(img, x, 31, C.grey5 if seg in (0, 1, 4, 7, 8) else C.ink3)
-            hline(img, cx - 30, 31, 12, C.white)
-            px(img, cx + 9, 31, C.white)
-        else:
-            hline(img, cx - 30, 31, 60, C.white)
-    for (x, y) in ((276, 28), (278, 26), (280, 29), (203, 27), (201, 29)):
-        px(img, x, y, C.grey4)
+        # floor shine: the tube's reflection on the polished tiles (a broken bright streak)
+        for k, yy in enumerate((FLOOR_Y + 14, FLOOR_Y + 22, FLOOR_Y + 33)):
+            w = 22 + k * 8
+            for x in range(cx - w // 2, cx + w // 2):
+                if (x + k) % 3 != 0:
+                    c = get(img, x, yy)
+                    px(img, x, yy, lighter(c))
+    # ---------------- pendant fluorescent fixtures (the middle one flickers in-engine)
+    for cx in (96, 240, 384):
+        vline(img, cx - 22, CEIL + 4, TUBE_Y - CEIL - 4, C.ink)
+        vline(img, cx + 22, CEIL + 4, TUBE_Y - CEIL - 4, C.ink)
+        for yy in range(CEIL + 5, TUBE_Y, 2):
+            px(img, cx - 22, yy, C.ink3); px(img, cx + 22, yy, C.ink3)
+        rect(img, cx - 34, TUBE_Y - 1, 68, 6, C.ink)          # housing
+        rect(img, cx - 33, TUBE_Y, 66, 3, C.ink3)
+        hline(img, cx - 33, TUBE_Y, 66, C.grey4)
+        rect(img, cx - 32, TUBE_Y + 3, 64, 3, C.grey5)          # diffuser
+        hline(img, cx - 31, TUBE_Y + 4, 62, C.white)
+        rect(img, cx - 33, TUBE_Y + 6, 66, 1, C.ink)
+        px(img, cx - 34, TUBE_Y + 5, C.ink); px(img, cx + 33, TUBE_Y + 5, C.ink)
 
     # ================= SLIDING GLASS DOORS (centre x=58)
     dx0, dx1, dy0 = 18, 98, 94
@@ -1574,6 +1581,72 @@ def bg_gas_station():
 
 
 # =====================================================================================
+# title animation overlays (driven in-engine): marquee chase, star twinkles, exhaust puffs
+# =====================================================================================
+
+def title_fx():
+    sx0, sy0, sx1, sy1 = 118, 16, 362, 112
+    bulbs = []
+    top = [(x, sy0 + 2) for x in range(sx0 + 4, sx1 - 3, 6)]
+    right = [(sx1 - 4, y) for y in range(sy0 + 8, sy1 - 6, 6)]
+    bot = [(x, sy1 - 4) for x in range(sx0 + 4, sx1 - 3, 6)][::-1]
+    left = [(sx0 + 2, y) for y in range(sy0 + 8, sy1 - 6, 6)][::-1]
+    bulbs = top + right + bot + left               # clockwise, so the chase runs around the sign
+    keys = []
+    for ph in range(3):
+        o = canvas(W, H)
+        for i, (x, y) in enumerate(bulbs):
+            if i % 3 == ph:
+                rect(o, x, y, 2, 2, C.white)
+                # tiny 1px glow cross on the dark frame
+                for (dx, dy) in ((-1, 0), (2, 0), (0, -1), (1, 2)):
+                    if get(o, x + dx, y + dy) == C.clear:
+                        px(o, x + dx, y + dy, C.gold2)
+            else:
+                rect(o, x, y, 2, 2, C.gold1)
+        check_save(o, f"fx_title_bulbs_{ph}"); keys.append(f"fx_title_bulbs_{ph}")
+    rng = random.Random(9)
+    for f in range(4):
+        o = canvas(W, H)
+        n = 0
+        while n < 5:
+            x, y = rng.randrange(6, W - 6), rng.randrange(6, 136)
+            if 108 <= x <= 372 and 10 <= y <= 122:
+                continue                              # behind the sign
+            if 404 <= x <= 452 and 12 <= y <= 56:
+                continue                              # the moon
+            big = rng.random() < 0.4
+            px(o, x, y, C.white)
+            for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                px(o, x + d[0], y + d[1], C.grey5)
+            if big:
+                for d in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+                    px(o, x + d[0], y + d[1], C.grey4)
+            n += 1
+        check_save(o, f"fx_title_twinkle_{f}"); keys.append(f"fx_title_twinkle_{f}")
+    # exhaust puffs: 4 growing sizes + 2 dissolve frames
+    for i, r in enumerate((2, 3, 4, 5)):
+        D = r * 2 + 3
+        o = canvas(D, D)
+        c = D / 2 - 0.5
+        disc(o, c, c, r, C.grey4)
+        disc(o, c - 0.5, c - 1, max(1, r - 1.5), C.grey5)
+        if r >= 3:
+            px(o, int(c - r / 2), int(c - r / 2), C.white)
+        outline(o, C.ink3)
+        check_save(o, f"fx_puff_{i}"); keys.append(f"fx_puff_{i}")
+    for k, keep in enumerate((0.5, 0.25)):
+        base = Image.open(os.path.join(ART_DIR, "fx_puff_3.png")).convert("RGBA")
+        bp = base.load()
+        for y in range(base.height):
+            for x in range(base.width):
+                if bp[x, y][3] and not bay(x, y, keep):
+                    bp[x, y] = (0, 0, 0, 0)
+        check_save(base, f"fx_puff_fade_{k}"); keys.append(f"fx_puff_fade_{k}")
+    return keys
+
+
+# =====================================================================================
 # bg_title — exterior at night
 # =====================================================================================
 
@@ -1904,11 +1977,727 @@ def scene_test(out):
     scale(sc, 3).save(out)
 
 
+# =====================================================================================
+# station upgrades: per-act overlays for bg_gas_station, added cumulatively (act 2..6).
+# Each piece is painted into a running copy of the scene (bg + earlier overlays) so any
+# wall glow is baked with the colours the wall actually has underneath; the sprite is the
+# piece's own pixels plus every scene pixel it changed, tight-cropped.
+# =====================================================================================
+
+WALLISH = (C.ink1, C.ink2, C.ink3)
+FLOORISH = (C.ink2, C.ink3, C.grey4, C.teal0)
+UPG_PLACEMENTS = []      # (key, x, y, w, h, act, layer) in native stage px, top-left origin
+_UPG_BG = []             # the untouched bg, for pieces that undo an earlier piece's light
+
+
+def _emit(scene, before, L, key, act, layer="wall", box=None):
+    """Sprite = L's opaque pixels + scene pixels that changed vs `before`. Saved tight-cropped
+    (or cropped to `box` so animation frames share one rect)."""
+    out = canvas(W, H)
+    o, a, b = out.load(), scene.load(), before.load()
+    lp = L.load() if L is not None else None
+    for y in range(H):
+        for x in range(W):
+            if lp is not None and lp[x, y][3] == 255:
+                o[x, y] = lp[x, y]
+            elif a[x, y] != b[x, y]:
+                o[x, y] = a[x, y]
+    bb = box or out.getbbox()
+    spr = out.crop(bb)
+    check_save(spr, key)
+    UPG_PLACEMENTS.append((key, bb[0], bb[1], spr.width, spr.height, act, layer))
+    return spr
+
+
+def _neon(L, tube):
+    """Core strokes already on L -> wrap them in a 1px tube colour (4-neighbour)."""
+    return outline(L, tube)
+
+
+def _glow(scene, x0, y0, x1, y1, fn, col, only=WALLISH):
+    tint(scene, x0, y0, x1, y1, fn, col, only=only)
+
+
+# ---------------------------------------------------------------- act 2
+
+def upg_neon_dog(scene):
+    """Hot-dog neon + LOUNGE, on the bare wall between the menu board and the roller grill hood."""
+    L = canvas(W, H)
+    ox, oy = 229, 111                               # core box 36 x 14
+    S = canvas(W, H)                                # sausage: capsule outline 36 x 7
+    hline(S, ox + 3, oy, 30, C.red3); hline(S, ox + 3, oy + 6, 30, C.red3)
+    for (dx, dy) in ((2, 0), (1, 1), (0, 2), (0, 3), (0, 4), (1, 5), (2, 6)):
+        px(S, ox + dx, oy + dy, C.red3); px(S, ox + 35 - dx, oy + dy, C.red3)
+    for i in range(0, 26):                          # mustard zigzag (gold core, no tube: it rides inside)
+        px(S, ox + 5 + i, oy + 3 + (0 if (i // 2) % 2 else -1 if i % 2 else 0) + ((i // 2) % 2), C.gold3)
+    B = canvas(W, H)                                # bun: a boat under it, shorter than the dog
+    hline(B, ox + 5, oy + 8, 26, C.gold3)
+    for (dx, dy) in ((5, 9), (6, 10), (7, 11)):
+        px(B, ox + dx, oy + dy, C.gold3); px(B, ox + 35 - dx, oy + dy, C.gold3)
+    hline(B, ox + 8, oy + 12, 20, C.gold3)
+    _neon(B, C.orng1)
+    tube = canvas(W, H)
+    tube.alpha_composite(S)
+    outline(tube, C.red1)
+    for y in range(H):                              # mustard sits on the sausage glass: no red tube around it
+        for x in range(W):
+            if get(S, x, y) == C.gold3:
+                px(tube, x, y, C.gold3)
+    L.alpha_composite(B); L.alpha_composite(tube)
+    # LOUNGE: thin cyan script-weight letters, glow only
+    T = canvas(W, H)
+    tw, _ = text_size("LOUNGE", "micro", 10)
+    text(T, ox + 18 - tw // 2, oy + 17, "LOUNGE", C.teal3, name="micro", size=10)
+    L.alpha_composite(T)
+    for x in (ox + 11, ox + 24):                    # standoff clips
+        px(L, x, oy - 2, C.grey4)
+    _glow(scene, 226, 108, 268, 137, oval(ox + 18, oy + 6, 26, 12, 0.62), C.red0)
+    _glow(scene, 226, 108, 268, 137, oval(ox + 18, oy + 19, 19, 5, 0.75), C.teal0)
+    scene.alpha_composite(L)
+    return L
+
+SOFFIT_PROTECT = [(cx - 35, 43, cx + 36, 56) for cx in (96, 240, 384)] + \
+                 [(cx + d - 1, 39, cx + d + 2, 47) for cx in (96, 240, 384) for d in (-22, 22)] + \
+                 [(134, 39, 150, 58), (166, 50, 187, 71)]
+
+
+def _free(x, y, rects=SOFFIT_PROTECT):
+    return not any(a <= x < b and c <= y < d for (a, c, b, d) in rects)
+
+
+def upg_stools(scene):
+    """Two chrome diner stools pulled up to the roller grill: the 'lounge'."""
+    L = canvas(W, H)
+    for cx in (238, 292):
+        base = 212
+        ellipse(L, cx + 0.5, base, 4.5, 1.6, C.grey4)
+        hline(L, cx - 3, base - 1, 4, C.grey5)
+        rect(L, cx, 196, 2, base - 196, C.grey4)
+        vline(L, cx, 196, base - 196, C.grey5)
+        hline(L, cx - 3, 204, 8, C.grey4)           # foot ring
+        hline(L, cx - 3, 204, 3, C.grey5)
+        ellipse(L, cx + 0.5, 193, 6, 2.2, C.red1)   # vinyl seat
+        hline(L, cx - 4, 192, 7, C.red2)
+        px(L, cx - 3, 191, C.red3)
+        hline(L, cx - 5, 195, 12, C.grey5)          # chrome band
+        hline(L, cx - 4, 196, 10, C.grey4)
+    outline(L)
+    scene.alpha_composite(L)
+    return L
+
+
+def upg_string_lights(scene):
+    """Party bulbs scalloped along the soffit edge; they tuck behind the pendants and the camera."""
+    L = canvas(W, H)
+    cols = [C.red2, C.gold2, C.lime2, C.teal2, C.pink2, C.blue2]
+    span, sag = 40, 4
+    bulbs = []
+    for a in range(-20, W, span):
+        for x in range(a, a + span):
+            t = (x - a) / span
+            y = 40 + int(round(sag * 4 * t * (1 - t)))
+            if 0 <= x < W and _free(x, y):
+                px(L, x, y, C.ink)
+            if (x - a) % 7 == 3 and 2 < x - a < span - 3:
+                bulbs.append((x, y))
+    for i, (x, y) in enumerate(bulbs):
+        c = cols[i % len(cols)]
+        cells = [(x, y + 1), (x + 1, y + 1), (x, y + 2), (x + 1, y + 2)]
+        if not all(_free(*p) for p in cells + [(x, y + 3)]):
+            continue
+        px(L, x, y + 1, lighter(c)); px(L, x + 1, y + 1, c)
+        px(L, x, y + 2, c); px(L, x + 1, y + 2, darker(c))
+        # tiny halo on the wall: one dithered pixel each side + below
+        for (gx, gy) in ((x - 1, y + 2), (x + 2, y + 1), (x, y + 3), (x + 1, y + 4)):
+            if _free(gx, gy) and get(scene, gx, gy) in WALLISH and get(L, gx, gy)[3] == 0:
+                px(scene, gx, gy, darker(c, 2))
+    scene.alpha_composite(L)
+    return L
+
+
+# ---------------------------------------------------------------- act 3
+
+DOOR = (306, 120, 362, 208)      # backroom casing (x0, y0, x1, y1) exclusive
+DOOR_OPEN = (310, 126, 358, 208)
+
+
+def _casing(L, ramp):
+    d0, d1, d2, d3 = ramp
+    x0, y0, x1, y1 = DOOR
+    rect(L, x0, y0, x1 - x0, y1 - y0, C.ink)
+    for (a, b) in ((x0 + 1, x0 + 4), (x1 - 4, x1 - 1)):
+        rect(L, a, y0 + 1, b - a, y1 - y0 - 1, d1)
+        vline(L, a, y0 + 1, y1 - y0 - 1, d2)
+        vline(L, b - 1, y0 + 1, y1 - y0 - 1, d0)
+    rect(L, x0 + 1, y0 + 1, x1 - x0 - 2, 5, d1)
+    hline(L, x0 + 1, y0 + 1, x1 - x0 - 2, d3)
+    hline(L, x0 + 2, y0 + 2, x1 - x0 - 4, d2)
+    hline(L, x0 + 1, y0 + 5, x1 - x0 - 2, d0)
+    # plinth blocks
+    for bx in (x0, x1 - 5):
+        rect(L, bx, y1 - 9, 5, 9, C.ink)
+        rect(L, bx + 1, y1 - 8, 3, 8, d1)
+        hline(L, bx + 1, y1 - 8, 3, d2)
+
+
+def _valance(L, plaque=False):
+    ox0, oy0, ox1, _ = DOOR_OPEN
+    w = ox1 - ox0
+    rect(L, ox0, oy0, w, 8, C.red1)
+    hline(L, ox0, oy0, w, C.red2)
+    for x in range(ox0, ox1):
+        t = ((x - ox0) % 16) / 16
+        bot = oy0 + 6 + int(round(2 * math.sin(math.pi * t)))
+        vline(L, x, oy0 + 1, bot - oy0 - 1, C.red1)
+        px(L, x, bot - 1, C.red0)
+        px(L, x, bot, C.gold2 if x % 2 == 0 else C.gold1)
+        if x % 2 == 0:
+            px(L, x, bot + 1, C.gold1)
+        if (x - ox0) % 16 == 0:
+            vline(L, x, oy0 + 1, 7, C.red0)
+
+
+def _curtain_px(x, y, x0, x1, top, bottom, left):
+    """Velvet fold colour. Folds every 6px, crest lit from the top-left; shade pools at the hem."""
+    k = (x - x0) % 6
+    c = (C.red1, C.red2, C.red1, C.red1, C.red0, C.red0)[k]
+    if c == C.red2 and y > top + 30 and (x + y) % 2:
+        c = C.red1
+    if y > bottom - 16 and c == C.red1 and bay(x, y, (y - (bottom - 16)) / 20):
+        c = C.red0
+    return c
+
+
+def upg_backroom(scene):
+    """Velvet-curtained backroom doorway over the mop corner (curtains parted at the hem, pink party light)."""
+    L = canvas(W, H)
+    _casing(L, (C.wood0, C.wood1, C.wood2, C.wood3))
+    ox0, oy0, ox1, oy1 = DOOR_OPEN
+    rect(L, ox0, oy0, ox1 - ox0, oy1 - oy0, C.ink)
+    mid = (ox0 + ox1) // 2      # 334
+    top = oy0 + 7
+    for y in range(top, oy1):
+        gap = 0 if y < 176 else (y - 176) // 5 + 1      # parted at the bottom
+        for x in range(ox0, ox1):
+            if mid - gap <= x < mid + gap:
+                # the backroom beyond: pink party glow, brighter toward the floor
+                px(L, x, y, C.pink1 if (y > 196 and abs(x - mid + 0.5) < gap - 1) else C.pink0)
+                continue
+            left = x < mid
+            px(L, x, y, _curtain_px(x, y, ox0 if left else mid, ox1, top, oy1, left))
+        # inner curtain edges catch the light
+        if gap:
+            px(L, mid - gap - 1, y, C.red2); px(L, mid + gap, y, C.red0)
+        else:
+            px(L, mid, y, C.ink)
+    _valance(L)
+    scene.alpha_composite(L)
+    # pink spill on the floor in front of the gap
+    _glow(scene, mid - 14, FLOOR_Y, mid + 14, FLOOR_Y + 8, oval(mid, FLOOR_Y, 12, 7, 0.6), C.pink0, only=FLOORISH)
+    return L
+
+
+def upg_rope(scene):
+    """Red velvet rope on two brass stanchions, standing on the floor in front of the backroom."""
+    L = canvas(W, H)
+    base_y = 213
+    posts = (311, 356)
+    for cx in posts:
+        ellipse(L, cx + 0.5, base_y, 4, 1.6, C.gold1)
+        hline(L, cx - 2, base_y - 1, 4, C.gold2)
+        rect(L, cx, base_y - 20, 2, 20, C.gold1)
+        vline(L, cx, base_y - 20, 20, C.gold2)
+        disc(L, cx + 1, base_y - 21, 2.2, C.gold2)
+        px(L, cx, base_y - 22, C.gold3)
+        px(L, cx + 1, base_y - 20, C.gold1)
+    # rope: 2px, sagging catenary between the post tops
+    a, b = posts[0] + 2, posts[1] - 1
+    for x in range(a, b):
+        t = (x - a) / (b - a)
+        y = base_y - 18 + int(round(7 * 4 * t * (1 - t)))
+        px(L, x, y, C.red2)
+        px(L, x, y + 1, C.red1)
+        px(L, x, y + 2, C.red0)
+    # brass hooks
+    for x in (a, b - 1):
+        px(L, x, base_y - 18, C.gold3)
+    outline(L)
+    scene.alpha_composite(L)
+    return L
+
+
+def upg_arcade(scene):
+    """Upright arcade cabinet in the far-left corner, screen facing the room."""
+    L = canvas(W, H)
+    x0, x1, yt, yb = 1, 19, 152, 208               # body x 1..18
+    rect(L, x0, yt + 7, x1 - x0, yb - yt - 7, C.blue1)
+    vline(L, x0, yt + 7, yb - yt - 7, C.blue2)      # lit left edge
+    vline(L, x1 - 1, yt + 7, yb - yt - 7, C.blue0)
+    # marquee (overhangs, back-lit)
+    rect(L, x0 - 1 + 1, yt, x1 - x0, 7, C.gold3)
+    hline(L, x0, yt + 6, x1 - x0, C.gold1)
+    for (x, c) in ((4, C.red1), (5, C.red1), (7, C.pink1), (8, C.pink1), (10, C.red1), (11, C.red1),
+                   (13, C.pink1), (14, C.pink1)):
+        vline(L, x, yt + 2, 3, c)
+    px(L, 16, yt + 2, C.white)
+    # screen bezel + screen with a little shoot-em-up
+    rect(L, x0 + 1, yt + 8, x1 - x0 - 2, 15, C.ink1)
+    rect(L, x0 + 3, yt + 10, x1 - x0 - 6, 11, C.blue0)
+    for (x, y) in ((5, 12), (9, 12), (13, 12)):
+        px(L, x, yt + y, C.pink2); px(L, x + 1, yt + y, C.pink2)
+        px(L, x, yt + y + 1, C.pink1); px(L, x + 1, yt + y + 1, C.pink1)
+    px(L, 10, yt + 16, C.gold3)
+    hline(L, 9, yt + 19, 3, C.lime2); px(L, 10, yt + 18, C.lime2)
+    hline(L, 4, yt + 10, 3, C.teal3)                 # score
+    px(L, x1 - 5, yt + 10, C.blue3)                  # glass glint
+    # control panel ledge
+    rect(L, x0 - 1 + 1, yt + 23, x1 - x0, 4, C.ink2)
+    hline(L, x0, yt + 23, x1 - x0, C.grey4)
+    vline(L, 6, yt + 21, 2, C.ink); px(L, 6, yt + 20, C.red2); px(L, 7, yt + 20, C.red1)
+    px(L, 11, yt + 24, C.gold2); px(L, 13, yt + 24, C.teal2); px(L, 15, yt + 24, C.pink2)
+    # coin door + kick plate
+    rect(L, 6, yt + 33, 8, 10, C.ink1)
+    for x in (8, 11):                               # two lit coin slots
+        vline(L, x, yt + 35, 3, C.orng2); px(L, x, yt + 35, C.gold3)
+    rect(L, x0, yb - 5, x1 - x0, 5, C.ink1)
+    hline(L, x0, yb - 5, x1 - x0, C.blue0)
+    outline(L)
+    scene.alpha_composite(L)
+    _glow(scene, 0, FLOOR_Y, 34, FLOOR_Y + 7, oval(11, FLOOR_Y, 18, 7, 0.6), C.blue0, only=FLOORISH)
+    return L
+
+def upg_vault(scene):
+    """The backroom goes armoured: curtains tied back, round vault door, VIP plaque on the pelmet."""
+    L = canvas(W, H)
+    _casing(L, (C.wood0, C.wood1, C.wood2, C.wood3))
+    ox0, oy0, ox1, oy1 = DOOR_OPEN
+    top = oy0 + 7
+    # steel wall plate inside the opening
+    rect(L, ox0, oy0, ox1 - ox0, oy1 - oy0, C.ink2)          # riveted steel plates, in the recess
+    for i, y in enumerate(range(top, oy1, 10)):
+        hline(L, ox0, y, ox1 - ox0, C.ink1)
+        hline(L, ox0, y + 1, ox1 - ox0, C.ink3)
+        for x in range(ox0 + (4 if i % 2 else 9), ox1, 12):
+            vline(L, x, y + 1, 9, C.ink1)
+            px(L, x + 1, y + 2, C.ink3)
+    for x in range(ox0, ox1):                                  # the pelmet shades the top of the recess
+        for y in range(top, top + 6):
+            if bay(x, y, 0.5 - (y - top) * 0.08):
+                px(L, x, y, C.ink1)
+    # vault door
+    cx, cy, r = 334, 162, 16.5
+    disc(L, cx, cy, r + 1, C.ink)
+    disc(L, cx, cy, r, C.grey4)
+    disc(L, cx - 0.5, cy - 0.5, r - 1.5, C.ink3)
+    ring(L, cx, cy, r, C.grey5, 1)            # rim
+    for y in range(int(cy - r), int(cy + r) + 1):     # shade lower-right of the rim
+        for x in range(int(cx - r), int(cx + r) + 1):
+            if get(L, x, y) == C.grey5 and (x - cx) + (y - cy) > 6:
+                px(L, x, y, C.ink3)
+    disc(L, cx, cy, r - 3.5, C.ink2)
+    disc(L, cx - 1, cy - 1, r - 4.5, C.ink3)
+    for i in range(10):
+        a = i * math.pi / 5 + 0.3
+        bx, by = cx + math.cos(a) * (r - 2.2), cy + math.sin(a) * (r - 2.2)
+        px(L, int(bx), int(by), C.white if math.cos(a) + math.sin(a) < 0 else C.grey4)
+    # spoked wheel
+    ring(L, cx, cy, 6, C.gold2, 1.2)
+    for a in (0, math.pi / 3, 2 * math.pi / 3):
+        line(L, int(round(cx + math.cos(a) * 7)), int(round(cy + math.sin(a) * 7)),
+             int(round(cx - math.cos(a) * 7)), int(round(cy - math.sin(a) * 7)), C.gold1)
+    disc(L, cx, cy, 1.6, C.gold3)
+    px(L, cx - 4, cy - 5, C.gold3)
+    # hinge blocks
+    for hy in (cy - 10, cy + 7):
+        rect(L, ox1 - 7, int(hy), 4, 4, C.ink)
+        rect(L, ox1 - 6, int(hy) + 1, 2, 2, C.grey4)
+    # tied-back curtains
+    for side in (0, 1):
+        for y in range(top, oy1):
+            if y < 160:
+                wdt = 9 - (y - top) // 6
+            elif y < 166:
+                wdt = 4
+            else:
+                wdt = 4 + (y - 166) // 6
+            wdt = max(3, min(9, wdt))
+            for i in range(wdt):
+                x = ox0 + i if side == 0 else ox1 - 1 - i
+                px(L, x, y, _curtain_px(x, y, ox0, ox1, top, oy1, side == 0))
+            edge = ox0 + wdt if side == 0 else ox1 - 1 - wdt
+            px(L, edge, y, C.ink)
+        # gold tie-back with tassel
+        tx = ox0 + 1 if side == 0 else ox1 - 6
+        hline(L, tx, 163, 5, C.gold2); hline(L, tx, 164, 5, C.gold1)
+        tsx = ox0 + 4 if side == 0 else ox1 - 5
+        vline(L, tsx, 165, 4, C.gold2); px(L, tsx, 169, C.gold1)
+    _valance(L)
+    # the curtains no longer leak pink party light onto the tiles
+    if _UPG_BG:
+        bgp = _UPG_BG[0]
+        for y in range(FLOOR_Y, FLOOR_Y + 9):
+            for x in range(ox0, ox1):
+                if get(scene, x, y) == C.pink0:
+                    px(scene, x, y, bgp.getpixel((x, y)))
+    # VIP plaque on the pelmet
+    pw, ph = 17, 9
+    px0, py0 = cx - pw // 2, oy0 - 1
+    rect(L, px0, py0, pw, ph, C.ink)
+    rect(L, px0 + 1, py0 + 1, pw - 2, ph - 2, C.gold2)
+    hline(L, px0 + 1, py0 + 1, pw - 2, C.gold3)
+    hline(L, px0 + 1, py0 + ph - 2, pw - 2, C.gold1)
+    glyphs = {"V": ("x.x", "x.x", "x.x", ".x.", ".x."), "I": ("xxx", ".x.", ".x.", ".x.", "xxx"),
+              "P": ("xx.", "x.x", "xx.", "x..", "x..")}
+    for gi, ch in enumerate("VIP"):                 # hand-set 3x5 letters: crisper than the font at this size
+        for gy, row in enumerate(glyphs[ch]):
+            for gx, c in enumerate(row):
+                if c == "x":
+                    px(L, px0 + 3 + gi * 4 + gx, py0 + 2 + gy, C.red0)
+    scene.alpha_composite(L)
+    return L
+
+
+def upg_camera(scene):
+    """A second, meaner security camera on a ceiling drop, aimed down-right at the vault."""
+    L = canvas(W, H)
+    rect(L, 300, 40, 3, 3, C.ink3)                  # ceiling drop
+    hline(L, 300, 40, 3, C.grey4)
+    rows = [(296, 43, 10, C.grey5), (295, 44, 12, C.grey4), (296, 45, 12, C.grey4),
+            (297, 46, 11, C.ink3), (298, 47, 10, C.ink3)]
+    for (x, y, w, c) in rows:
+        hline(L, x, y, w, c)
+    px(L, 295, 44, C.grey5)
+    rect(L, 307, 45, 2, 3, C.ink); px(L, 308, 47, C.teal2); px(L, 307, 46, C.teal0)   # lens
+    px(L, 298, 45, C.red2)                          # tally LED
+    outline(L)
+    scene.alpha_composite(L)
+    return L
+
+def upg_money_counter(scene):
+    """Bill counter parked on top of the ticket case, brick of cash in the hopper."""
+    L = canvas(W, H)
+    x0, yb = 451, 147
+    rect(L, x0, yb - 6, 18, 7, C.grey4)
+    hline(L, x0, yb - 6, 18, C.grey5)
+    vline(L, x0, yb - 6, 7, C.grey5)
+    hline(L, x0 + 1, yb, 17, C.ink3)
+    vline(L, x0 + 17, yb - 5, 6, C.ink3)
+    rect(L, x0 + 2, yb - 4, 7, 3, C.ink)            # display
+    hline(L, x0 + 3, yb - 3, 5, C.lime0)
+    px(L, x0 + 3, yb - 3, C.lime2); px(L, x0 + 5, yb - 3, C.lime2); px(L, x0 + 7, yb - 3, C.lime2)
+    px(L, x0 + 12, yb - 3, C.red2); px(L, x0 + 14, yb - 3, C.lime2)
+    poly(L, [(x0 + 3, yb - 7), (x0 + 14, yb - 7), (x0 + 13, yb - 9), (x0 + 4, yb - 9)], C.ink2)
+    rect(L, x0 + 5, yb - 12, 8, 3, C.lime1)         # brick of bills
+    hline(L, x0 + 5, yb - 12, 8, C.lime2)
+    hline(L, x0 + 5, yb - 10, 8, C.lime0)
+    px(L, x0 + 8, yb - 11, C.lime3)
+    hline(L, x0 + 9, yb - 12, 1, C.paper0)          # paper band
+    vline(L, x0 + 9, yb - 11, 2, C.paper1)
+    outline(L)
+    scene.alpha_composite(L)
+    return L
+
+def upg_shield(scene):
+    """Neon highway-shield '66' high on the wall between the right pendants."""
+    L = canvas(W, H)
+    sx, sy, sw, sh = 319, 49, 25, 31
+    cx = sx + sw // 2                               # 331
+    S = canvas(W, H)
+    hline(S, sx + 2, sy, sw - 4, C.teal3)           # flat top, rounded corners
+    px(S, sx + 1, sy + 1, C.teal3); px(S, sx + sw - 2, sy + 1, C.teal3)
+    pts = []
+    for y in range(sy + 2, sy + sh):
+        t = (y - sy - 2) / (sh - 3)
+        inset = 0 if t < 0.40 else int(round((1 - math.cos((t - 0.40) / 0.60 * math.pi / 2)) * (sw // 2)))
+        pts.append((sx + inset, y))
+    for (a, b) in zip(pts, pts[1:]):
+        line(S, a[0], a[1], b[0], b[1], C.teal3)
+        line(S, 2 * cx - a[0], a[1], 2 * cx - b[0], b[1], C.teal3)
+    px(S, sx, sy + 2, C.teal3); px(S, sx + sw - 1, sy + 2, C.teal3)
+    hline(S, sx + 3, sy + 6, sw - 6, C.teal3)       # header band
+    _neon(S, C.teal1)
+    T = canvas(W, H)
+    text(T, cx - 7, sy + 10, "66", C.pink3, name="micro", size=10, k=2)
+    _neon(T, C.pink1)
+    _glow(scene, sx - 10, sy - 6, sx + sw + 10, sy + sh + 4, oval(cx, sy + 14, 21, 21, 0.55), C.teal0)
+    L.alpha_composite(S); L.alpha_composite(T)
+    scene.alpha_composite(L)
+    return L
+
+def upg_trim(scene):
+    """Pink neon tube along the chair rail wherever the rail is still visible."""
+    L = canvas(W, H)
+    xs = [x for x in range(W) if get(scene, x, 148) == C.ink3 and get(scene, x, 149) == C.ink
+          and get(scene, x, 147) in (C.ink2, C.ink3, C.teal0)]
+    for x in xs:
+        px(L, x, 147, C.pink3)
+        px(L, x, 148, C.pink1)
+    for x in xs:
+        for y in range(143, 147):
+            if get(scene, x, y) in WALLISH and bay(x, y, 0.55 - (147 - y) * 0.12):
+                px(scene, x, y, C.pink0)
+        for y in range(150, 154):
+            if get(scene, x, y) in (C.purp0,) and bay(x, y, 0.6 - (y - 150) * 0.14):
+                px(scene, x, y, C.pink0)
+    scene.alpha_composite(L)
+    return L
+
+
+def upg_disco(scene):
+    """Mirror ball zip-tied under the middle tube."""
+    L = canvas(W, H)
+    cx, cy, r = 240, 62, 7
+    vline(L, 240, 53, 2, C.grey4)
+    disc(L, cx, cy, r, C.ink3)
+    for y in range(cy - r, cy + r + 1):
+        for x in range(cx - r, cx + r + 1):
+            if get(L, x, y) != C.ink3:
+                continue
+            fx, fy = (x - cx + 8) // 2, (y - cy + 8) // 2
+            if (x - cx) % 2 == 1 and (y - cy) % 2 == 1:      # grout between tiles
+                px(L, x, y, C.ink2)
+                continue
+            lv = -((x + 0.5 - cx) * 0.55 + (y + 0.5 - cy) * 0.85) / r     # -1..1, top-left bright
+            lv += ((fx * 7 + fy * 13) % 5 - 2) * 0.12
+            ramp = [C.ink2, C.ink3, C.grey4, C.grey5, C.white]
+            c = ramp[max(0, min(4, int((lv + 1) * 2.4)))]
+            if (fx * 3 + fy * 5) % 11 == 0:
+                c = C.pink2 if fx % 2 else C.teal2
+            px(L, x, y, c)
+    px(L, cx - 1, 54, C.grey5)
+    outline(L)
+    # sparkle on the lit shoulder
+    for (x, y, c) in ((235, 57, C.white), (234, 57, C.grey5), (236, 57, C.grey5), (235, 56, C.grey5), (235, 58, C.white)):
+        px(L, x, y, c)
+    scene.alpha_composite(L)
+    return L
+
+
+FLECK_ZONES = [(0, 52, 24, 88), (104, 58, 134, 84), (150, 58, 164, 84), (188, 54, 228, 72), (276, 56, 316, 84),
+               (296, 84, 316, 120), (346, 84, 364, 118), (402, 82, 418, 108), (436, 84, 443, 128)]
+
+
+def upg_flecks(scene, seed):
+    """Mirror-ball light spots on the bare upper wall (2 frames: alternate them to spin the ball)."""
+    rng = random.Random(seed)
+    cols = (C.grey5, C.white, C.pink3, C.grey5, C.teal3)
+    n = tries = 0
+    while n < 16 and tries < 5000:
+        tries += 1
+        zx0, zy0, zx1, zy1 = FLECK_ZONES[rng.randrange(len(FLECK_ZONES))]
+        x, y = rng.randrange(zx0, zx1 - 2), rng.randrange(zy0, zy1)
+        ring_ = [(x + dx, y + dy) for dx in range(-2, 4) for dy in range(-2, 3)]
+        if not all(get(scene, a, b) in WALLISH for a, b in ring_):
+            continue
+        c = cols[n % len(cols)]
+        px(scene, x, y, c); px(scene, x + 1, y, darker(c) if c != C.white else C.grey5)
+        n += 1
+
+def upg_carpet(scene):
+    """Red carpet runner from the door mat to the counter, lying flat on the tiles."""
+    L = canvas(W, H)
+    x0, x1, y0, y1 = 22, 366, 218, 238
+    rect(L, x0, y0, x1 - x0, y1 - y0, C.red0)
+    hline(L, x0, y0, x1 - x0, C.ink)
+    hline(L, x0, y1 - 1, x1 - x0, C.ink)
+    hline(L, x0, y0 + 1, x1 - x0, C.gold1)          # far border: thin (foreshortened)
+    hline(L, x0, y0 + 3, x1 - x0, C.red1)
+    hline(L, x0, y1 - 5, x1 - x0, C.red1)
+    hline(L, x0, y1 - 3, x1 - x0, C.gold1)          # near border: thicker
+    hline(L, x0, y1 - 2, x1 - x0, C.gold0)
+    my = (y0 + y1) // 2
+    for x in range(x0 + 10, x1 - 8, 18):            # squashed diamonds (it's lying flat)
+        for d in range(5):
+            dy = 3 - (d * 3) // 4
+            px(L, x + d, my - dy, C.red1); px(L, x - d, my - dy, C.red1)
+            px(L, x + d, my + dy, C.red1); px(L, x - d, my + dy, C.red1)
+        px(L, x, my, C.gold1)
+    for x in (x0 - 1, x1):                          # tassel fringe
+        for yy in range(y0 + 1, y1 - 1):
+            px(L, x, yy, C.gold2 if yy % 2 else C.gold0)
+    for cx, peak in ((96, 0.5), (240, 0.3), (384, 0.5)):   # same banded pools as the tiles
+        pool(L, cx - 110, y0 + 1, cx + 110, y1 - 1, oval(cx, 240, 96, 28, peak * 0.9),
+             only=(C.red1, C.red0, C.gold1, C.gold0))
+    scene.alpha_composite(L)
+    return L
+
+def upg_chandelier(scene):
+    """Crown chandelier above the counter."""
+    L = canvas(W, H)
+    cx = 452
+    for y in range(37, 46):
+        px(L, cx, y, C.gold1 if y % 2 else C.gold0)
+    # band
+    rect(L, cx - 13, 52, 27, 5, C.gold2)
+    hline(L, cx - 13, 52, 27, C.gold3)
+    hline(L, cx - 13, 56, 27, C.gold0)
+    for i, x in enumerate(range(cx - 10, cx + 12, 5)):
+        px(L, x, 54, (C.red2, C.teal2, C.purp2, C.teal2, C.red2)[i])
+    # crown points
+    for i, x in enumerate(range(cx - 12, cx + 13, 6)):
+        h = 5 if i in (0, 4) else (7 if i == 2 else 6)
+        for k in range(h):
+            half = max(0, (h - k) // 3)
+            hline(L, x - half, 51 - k, 2 * half + 1, C.gold2 if k < h - 1 else C.gold3)
+        px(L, x + 1, 51, C.gold1)
+        # candle bulb + flame
+        px(L, x, 50 - h, C.white); px(L, x, 49 - h, C.gold3)
+    hline(L, cx - 1, 46, 3, C.gold1)
+    # crystal drops
+    for x in range(cx - 11, cx + 12, 4):
+        vline(L, x, 58, 2, C.teal3 if x % 8 else C.grey5)
+    outline(L)
+    _glow(scene, cx - 24, 38, cx + 25, 62, oval(cx, 49, 22, 11, 0.5), C.gold0)
+    scene.alpha_composite(L)
+    return L
+
+
+def upg_throne(scene):
+    """Sal's throne back, behind him at the register (bottom hidden by the counter top)."""
+    L = canvas(W, H)
+    x0, x1, yt, yb = 413, 442, 141, 182
+    rect(L, x0, yt, x1 - x0, yb - yt, C.gold1)
+    vline(L, x0, yt, yb - yt, C.gold2); hline(L, x0, yt, x1 - x0, C.gold2)
+    vline(L, x1 - 1, yt, yb - yt, C.gold0)
+    # velvet panel, tufted
+    rect(L, x0 + 3, yt + 3, x1 - x0 - 6, yb - yt - 3, C.red1)
+    vline(L, x0 + 3, yt + 3, yb - yt - 3, C.red2)
+    hline(L, x0 + 3, yt + 3, x1 - x0 - 6, C.red0)
+    for y in range(yt + 7, yb, 6):
+        for x in range(x0 + 6 + ((y - yt) // 6 % 2) * 3, x1 - 4, 6):
+            px(L, x, y, C.red0); px(L, x - 1, y - 1, C.red2)
+    # finials
+    for x in (x0 + 1, x1 - 2):
+        disc(L, x + 0.5, yt - 1, 2.2, C.gold2); px(L, x, yt - 2, C.gold3)
+    # crest: a little crown
+    ccx = (x0 + x1) // 2
+    rect(L, ccx - 6, yt - 4, 13, 4, C.gold2)
+    hline(L, ccx - 6, yt - 1, 13, C.gold1)
+    for i, x in enumerate((ccx - 6, ccx, ccx + 6)):
+        vline(L, x, yt - 7, 3, C.gold2); px(L, x, yt - 8, C.gold3)
+    px(L, ccx - 3, yt - 5, C.gold2); px(L, ccx + 3, yt - 5, C.gold2)
+    px(L, ccx, yt - 3, C.red2); px(L, ccx - 4, yt - 3, C.teal2); px(L, ccx + 4, yt - 3, C.teal2)
+    outline(L)
+    for x in range(W):                      # the counter top hides the seat: crop flush at y 182
+        for y in range(yb, H):
+            px(L, x, y, C.clear)
+    scene.alpha_composite(L)
+    return L
+
+
+def upg_gild(scene):
+    """The backroom casing gets re-done in gold leaf."""
+    L = canvas(W, H)
+    _casing(L, (C.gold0, C.gold1, C.gold2, C.gold3))
+    ox0, oy0, ox1, oy1 = DOOR_OPEN
+    for y in range(oy0, oy1):
+        for x in range(ox0, ox1):
+            px(L, x, y, C.clear)
+    # restore what the casing covered: keep only the frame
+    scene.alpha_composite(L)
+    return L
+
+
+UPGRADES = [
+    # (act, key, fn, layer)
+    (2, "upg_a2_string_lights", upg_string_lights, "wall"),
+    (2, "upg_a2_neon_dogs", upg_neon_dog, "wall"),
+    (2, "upg_a2_stools", upg_stools, "wall"),
+    (3, "upg_a3_backroom", upg_backroom, "wall"),
+    (3, "upg_a3_rope", upg_rope, "wall"),
+    (3, "upg_a3_arcade", upg_arcade, "wall"),
+    (4, "upg_a4_vault", upg_vault, "wall"),
+    (4, "upg_a4_camera", upg_camera, "wall"),
+    (4, "upg_a4_money_counter", upg_money_counter, "wall"),
+    (5, "upg_a5_trim", upg_trim, "wall"),
+    (5, "upg_a5_shield66", upg_shield, "wall"),
+    (5, "upg_a5_disco", upg_disco, "wall"),
+    (6, "upg_a6_carpet", upg_carpet, "wall"),
+    (6, "upg_a6_chandelier", upg_chandelier, "wall"),
+    (6, "upg_a6_throne", upg_throne, "wall"),
+    (6, "upg_a6_gild", upg_gild, "wall"),
+]
+
+
+def station_upgrades(bg=None):
+    """Build every per-act overlay. Returns [(key, x, y, w, h, act, layer)] in draw order."""
+    del UPG_PLACEMENTS[:]
+    scene = (bg if bg is not None else bg_gas_station()).copy()
+    _UPG_BG[:] = [scene.copy()]
+    for act, key, fn, layer in UPGRADES:
+        before = scene.copy()
+        if layer == "front":
+            L = fn(scene)              # front pieces don't touch the wall
+            _emit(L, canvas(W, H), L, key, act, layer)
+            continue
+        L = fn(scene)
+        _emit(scene, before, L, key, act, layer)
+        if key == "upg_a5_disco":
+            frames = []
+            for i, seed in enumerate((66, 67)):
+                s2 = scene.copy()
+                upg_flecks(s2, seed)
+                frames.append(s2)
+            u = None
+            for s2 in frames:
+                d = ImageChops_diff_bbox(scene, s2)
+                u = d if u is None else (min(u[0], d[0]), min(u[1], d[1]), max(u[2], d[2]), max(u[3], d[3]))
+            for i, s2 in enumerate(frames):
+                _emit(s2, scene, None, f"upg_a5_flecks_{i}", 5, "wall", box=u)
+            scene = frames[0]
+    return list(UPG_PLACEMENTS)
+
+
+def ImageChops_diff_bbox(a, b):
+    from PIL import ImageChops
+    return ImageChops.difference(a.convert("RGB"), b.convert("RGB")).getbbox()
+
+
+def upgrades_preview(out_dir, placements=None, k=2):
+    """Cumulative act 1..6 composites with the cast in place (for review only)."""
+    os.makedirs(out_dir, exist_ok=True)
+    pl = placements or UPG_PLACEMENTS
+    bg = Image.open(os.path.join(ART_DIR, "bg_gas_station.png")).convert("RGBA")
+
+    def load(key):
+        return Image.open(os.path.join(ART_DIR, key + ".png")).convert("RGBA")
+
+    for act in range(1, 7):
+        sc = bg.copy()
+        for (key, x, y, w, h, a, layer) in pl:
+            if a <= act and layer == "wall" and not key.endswith("flecks_1"):
+                sc.alpha_composite(load(key), (x, y))
+        # Sal, clipped at the counter top (as in-engine)
+        sal = load("npc_sal")
+        lay = canvas(W, H)
+        lay.alpha_composite(sal, (427 - 16, 206 - 56 + 1))
+        clip = canvas(W, H)
+        clip.paste(lay.crop((395, 120, 459, 185)), (395, 120))
+        sc.alpha_composite(clip)
+        for key, cx, feet in (("npc_vinnie", 100, 228), ("player_idle_0", 200, 229), ("npc_brenda", 300, 228),
+                              ("npc_sterling", 336, 228)):
+            im = load(key)
+            sc.alpha_composite(im, (cx - im.width // 2, feet - im.height + 1))
+        for (key, x, y, w, h, a, layer) in pl:
+            if a <= act and layer == "front":
+                sc.alpha_composite(load(key), (x, y))
+        scale(sc, k).save(os.path.join(out_dir, f"act{act}.png"))
+        sc.save(os.path.join(out_dir, f"act{act}_1x.png"))
+
+
 if __name__ == "__main__":
     what = sys.argv[1:] or ["cast"]
     if "bg" in what:
         g = bg_gas_station(); check_save(g, "bg_gas_station")
         t = bg_title(); check_save(t, "bg_title")
+        # dead-tube overlay for the in-engine flicker (covers the diffuser of the middle pendant)
+        off = canvas(64, 3, C.ink3)
+        hline(off, 0, 1, 64, C.ink2)
+        for x in range(0, 64, 9):
+            px(off, x + 4, 1, C.grey4)
+        check_save(off, "fx_tube_off")
+        title_fx()
+        station_upgrades(g)
     if "port" in what:
         pk = []
         for k, im in (("portrait_sal", portrait_sal()), ("portrait_sal_happy", portrait_sal("happy")),
@@ -1920,5 +2709,11 @@ if __name__ == "__main__":
     if "cast" in what:
         ks = build_cast()
         big_sheet(ks, os.path.join(PREV, "_station_cast.png"))
+    if "upgpreview" in what:
+        if not UPG_PLACEMENTS:
+            station_upgrades(Image.open(os.path.join(ART_DIR, "bg_gas_station.png")).convert("RGBA"))
+        upgrades_preview(os.environ.get("UPG_PREVIEW_DIR", os.path.join(PREV, "_upgrades")))
+        for row in UPG_PLACEMENTS:
+            print(*row, sep=", ")
     if "scene" in what:
         scene_test(os.path.join(PREV, "_station_scene.png"))

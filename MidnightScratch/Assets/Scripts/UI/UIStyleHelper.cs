@@ -427,7 +427,7 @@ namespace MidnightScratch
             btn.transition = Selectable.Transition.SpriteSwap;
             var ss = btn.spriteState;
             ss.pressedSprite = LoadArt("ui_btn_" + style + "_p");
-            ss.highlightedSprite = null;
+            ss.highlightedSprite = LoadArt("ui_btn_" + style + "_h");
             ss.selectedSprite = null;
             ss.disabledSprite = LoadArt("ui_btn_ink");
             btn.spriteState = ss;
@@ -465,7 +465,7 @@ namespace MidnightScratch
             if (b == null) return;
             var img = b.targetGraphic as Image;
             if (img != null) img.sprite = LoadArt("ui_btn_" + style);
-            var ss = b.spriteState; ss.pressedSprite = LoadArt("ui_btn_" + style + "_p"); b.spriteState = ss;
+            var ss = b.spriteState; ss.pressedSprite = LoadArt("ui_btn_" + style + "_p"); ss.highlightedSprite = LoadArt("ui_btn_" + style + "_h"); b.spriteState = ss;
             var press = b.GetComponent<ButtonPixelPress>();
             if (press != null) press.SetTextColor(IsBrightStyle(style) ? Pal.Ink : Pal.White);
         }

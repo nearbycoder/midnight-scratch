@@ -78,6 +78,17 @@ namespace MidnightScratch
 
         // Coin cursor
         private RectTransform _coinCursorRt;
+        private ScratchShavingsFx _shavings;
+
+        // Coin fountain: winnings fly from the ticket into the cash crate and the cash counts up as they land
+        private class CoinFx { public RectTransform rt; public Image img; public Vector2 p0, p1, p2; public float t, delay, dur, flip; public double value; }
+        private readonly List<CoinFx> _coins = new List<CoinFx>();
+        private double _cashInFlight;
+        private RectTransform _crateRt, _cashIcoRt;
+        private Vector2 _crateBase;
+        private float _crateBumpTimer, _clinkCooldown;
+        private int _clinkStep;
+        private int _chatterFrame;
         private Image _coinCursorImg;
 
         // Right: dispenser case
@@ -169,6 +180,11 @@ namespace MidnightScratch
             BuildLeftDeskZone();
             BuildCenterDeskZone();
             BuildRightDispenser();
+            // Foil shavings fly over everything on the table (but under the coin and HUD)
+            _shavings = new GameObject("ShavingsFx").AddComponent<ScratchShavingsFx>();
+            _shavings.Init(_root, _settings, _audio);
+            ActiveCardWidget.Shavings = _shavings;
+
             BuildCoinCursor();
 
             SwitchTab(0);
@@ -220,7 +236,10 @@ namespace MidnightScratch
             // 4) Wooden cash box: money + lucky stamps
             var crate = UIStyleHelper.Slice("CashCrate", _root, "ui_crate");
             UIStyleHelper.Place(crate.rectTransform, 4, 202, 112, 44, Anc.BL);
+            _crateRt = crate.rectTransform;
+            _crateBase = _crateRt.anchoredPosition;
             var cashIco = UIStyleHelper.Pix("CashIco", crate.transform, "ico_cash");
+            _cashIcoRt = cashIco.rectTransform;
             UIStyleHelper.PlaceIn(cashIco.rectTransform, 9, 8, 12, 12);
             _cashText = UIStyleHelper.Label(crate.transform, "$12", 24, 5, 82, 18, 40, Pal.Gold2, TextAlignmentOptions.MidlineLeft, UIStyleHelper.TxtFx.Outline);
             UIStyleHelper.AutoSize(_cashText, 20, 40);
@@ -264,7 +283,7 @@ namespace MidnightScratch
             ActiveCardWidget = cardHost.gameObject.AddComponent<ScratchFoilWidget>();
             ActiveCardWidget.Initialize(_engine, _state, _settings, _audio, _input);
             ActiveCardWidget.OnCardCompleted += HandleManualCardCompleted;
-            ActiveCardWidget.OnScratchSparkle += (pos, col) => _dialogue?.SpawnFoilSparkles(pos, col);
+            ActiveCardWidget.StageOrigin = new Vector2Int(130, 40);
             ActiveCardWidget.OnSpotPopped += (pos, txt, col) => _dialogue?.SpawnFloatingText(pos, txt, col, 30f);
 
             // Odds slip: paper, taped to the mat
@@ -400,7 +419,7 @@ namespace MidnightScratch
             fill.rectTransform.offsetMin = new Vector2(PX, PX);
             fill.rectTransform.offsetMax = new Vector2(0, -PX);
 
-            var cost = UIStyleHelper.Label(t, "$5", 46, 17, 38, 14, 30, Pal.Lime2, TextAlignmentOptions.MidlineRight, UIStyleHelper.TxtFx.Outline);
+            var cost = UIStyleHelper.Label(t, "$5", 44, 13, 40, 11, 30, Pal.Lime2, TextAlignmentOptions.MidlineRight, UIStyleHelper.TxtFx.Outline);
             UIStyleHelper.AutoSize(cost, 20, 30);
 
             var thumb = UIStyleHelper.Pix("Thumb", t, "cardmini_" + card.id);
@@ -410,7 +429,8 @@ namespace MidnightScratch
             UIStyleHelper.PlaceIn(lockImg.rectTransform, 92, 11, 12, 12);
 
             var strip = UIStyleHelper.Btn("StripBtn", t, "x2", "pink", 20, () => BuyTickets(cid, _engine.GetStripBatchSize(_state)));
-            UIStyleHelper.PlaceIn(strip.GetComponent<RectTransform>(), 84, 20, 26, 14);
+            // bulk-buy tag sits under the price, clear of the ticket thumbnail
+            UIStyleHelper.PlaceIn(strip.GetComponent<RectTransform>(), 58, 23, 26, 11);
 
             return new TicketRowRefs
             {
@@ -505,6 +525,7 @@ namespace MidnightScratch
             {
                 caseRt.SetAsLastSibling();
                 (idx == 0 ? _tabTicketsRt : idx == 1 ? _tabToolsRt : _tabStickersRt).SetAsLastSibling();
+                if (_shavings != null && _shavings.Rect != null) _shavings.Rect.SetAsLastSibling();
                 if (_coinCursorRt != null) _coinCursorRt.SetAsLastSibling();
             }
         }
@@ -610,6 +631,8 @@ namespace MidnightScratch
             Vector2 centerPos = ActiveCardWidget.CardRect.position;
             if (roll.totalPayout > 0)
             {
+                int coins = roll.isMegaPrize ? 28 : (roll.isBigPrize ? 16 : Mathf.Clamp(3 + Mathf.FloorToInt((float)System.Math.Log10(System.Math.Max(1, roll.totalPayout)) * 0.8f), 4, 9));
+                SpawnCoinFountain(ActiveCardWidget.CardRect, roll.totalPayout, coins);
                 _dialogue?.SpawnFloatingText(centerPos + new Vector2(0, 120), MoneyFmt.Format(roll.totalPayout, true),
                     roll.isMegaPrize ? UIStyleHelper.NeonGold : UIStyleHelper.NeonGreen, roll.isMegaPrize ? 38f : 28f);
 
@@ -928,7 +951,7 @@ namespace MidnightScratch
         {
             if (_root == null) return;
 
-            _cashText.text = MoneyFmt.Format(_state.cash);
+            _cashText.text = MoneyFmt.Format(System.Math.Max(0, _state.cash - _cashInFlight));
             int pendingStamps = _engine.GetPendingPrestigeStamps(_state);
             _stampsText.text = pendingStamps > 0 ? $"{_state.luckyStamps}  (+{pendingStamps} ready!)" : $"{_state.luckyStamps} stamps";
             _almanacBtnLabel.text = pendingStamps > 0 ? $"Rebirth +{pendingStamps} [B]" : "Almanac [B]";
@@ -1127,6 +1150,81 @@ namespace MidnightScratch
 
         // ================================================================== UPDATE
 
+        /// <summary>Throw <paramref name="count"/> coins from a source rect into the cash crate; the crate's cash
+        /// display holds the amount back and counts it up coin by coin as they land.</summary>
+        private void SpawnCoinFountain(RectTransform from, double amount, int count)
+        {
+            if (_crateRt == null || from == null || count <= 0) return;
+            count = Mathf.Max(1, Mathf.RoundToInt(count * Mathf.Clamp(_settings != null ? _settings.ParticleMultiplier : 1f, 0.5f, 1.5f)));
+            _cashInFlight += amount;
+            Vector2 src = _root.InverseTransformPoint(from.position);
+            Vector2 dst = _root.InverseTransformPoint(_cashIcoRt != null ? _cashIcoRt.position : _crateRt.position);
+            double each = amount / count;
+            for (int i = 0; i < count; i++)
+            {
+                bool big = i % 4 == 0;
+                string key = big ? "ico_coin" : "fx_coin_bit";
+                var img = UIStyleHelper.CreateImage("WinCoin", _root, key, false);
+                img.raycastTarget = false;
+                img.rectTransform.sizeDelta = UIStyleHelper.NativeSize(key);
+                img.gameObject.SetActive(false);
+                Vector2 p0 = src + new Vector2(UnityEngine.Random.Range(-30f, 30f), UnityEngine.Random.Range(-40f, 40f)) * PX;
+                // arc up and out, then swoop down into the crate
+                Vector2 p1 = new Vector2(Mathf.Lerp(p0.x, dst.x, 0.35f) + UnityEngine.Random.Range(-30f, 30f) * PX,
+                                         Mathf.Max(p0.y, dst.y) + UnityEngine.Random.Range(40f, 90f) * PX);
+                _coins.Add(new CoinFx
+                {
+                    rt = img.rectTransform, img = img, p0 = p0, p1 = p1, p2 = dst,
+                    delay = i * (count > 12 ? 0.035f : 0.06f), dur = UnityEngine.Random.Range(0.5f, 0.7f), value = each
+                });
+            }
+            if (_coinCursorRt != null) _coinCursorRt.SetAsLastSibling();
+        }
+
+        private void UpdateCoinFountain(float dt)
+        {
+            if (_clinkCooldown > 0f) _clinkCooldown -= dt;
+            if (_crateBumpTimer > 0f)
+            {
+                _crateBumpTimer -= dt;
+                _crateRt.anchoredPosition = _crateBase + (_crateBumpTimer > 0f ? new Vector2(0, -PX) : Vector2.zero);
+            }
+            if (_coins.Count == 0) { _clinkStep = 0; return; }
+            bool cashChanged = false;
+            for (int i = _coins.Count - 1; i >= 0; i--)
+            {
+                var c = _coins[i];
+                if (c.delay > 0f) { c.delay -= dt; if (c.delay > 0f) continue; c.rt.gameObject.SetActive(true); }
+                c.t += dt / c.dur;
+                float t = Mathf.Clamp01(c.t);
+                float e = t * t * (3f - 2f * t) * 0.35f + t * t * 0.65f;   // slow launch, fast dive
+                Vector2 a = Vector2.Lerp(c.p0, c.p1, e), b = Vector2.Lerp(c.p1, c.p2, e);
+                Vector2 p = Vector2.Lerp(a, b, e);
+                c.rt.anchoredPosition = new Vector2(Mathf.Round(p.x / PX) * PX, Mathf.Round(p.y / PX) * PX);
+                // spin: flip the sprite every few frames (whole-pixel mirror, never a smeared rotation)
+                c.flip += dt;
+                if (c.flip > 0.07f) { c.flip = 0f; c.rt.localScale = new Vector3(-c.rt.localScale.x, 1f, 1f); }
+                if (t >= 1f)
+                {
+                    _cashInFlight = System.Math.Max(0, _cashInFlight - c.value);
+                    cashChanged = true;
+                    Destroy(c.rt.gameObject);
+                    _coins.RemoveAt(i);
+                    _crateBumpTimer = 0.05f;
+                    if (_clinkCooldown <= 0f)
+                    {
+                        _clinkCooldown = 0.03f;
+                        // rising pitch run, like a coin counter
+                        _audio?.PlaySfxPitched("sfx_coin_clink", 0.32f, 1f + Mathf.Min(_clinkStep, 14) * 0.035f);
+                        _clinkStep++;
+                    }
+                }
+            }
+            if (_coins.Count == 0) _cashInFlight = 0;
+            if (cashChanged && _cashText != null)
+                _cashText.text = MoneyFmt.Format(System.Math.Max(0, _state.cash - _cashInFlight));
+        }
+
         private void Update()
         {
             if (RootObject == null || !RootObject.activeSelf) return;
@@ -1134,6 +1232,7 @@ namespace MidnightScratch
 
             float dt = Time.unscaledDeltaTime;
             _frameClock += dt;
+            UpdateCoinFountain(dt);
 
             // Bobblehead: head-tilt frame swap (fast while wobbling, lazy idle nod otherwise) + hype timer
             if (_bobbleSpriteRt != null)
@@ -1183,6 +1282,15 @@ namespace MidnightScratch
                 if (showCoin)
                 {
                     _coinCursorRt.position = _input.PointerScreenPos;
+                    // coin chatters 1 art px against the stroke while it bites into foil
+                    if (ActiveCardWidget != null && ActiveCardWidget.BiteTimer > 0f)
+                    {
+                        _chatterFrame++;
+                        Vector2 d = -ActiveCardWidget.LastStrokeDir;
+                        // stage dir is y-down; UI is y-up. Every other frame: back off 1 px against the stroke.
+                        Vector2 j = (_chatterFrame & 1) == 0 ? new Vector2(Mathf.Round(d.x), -Mathf.Round(d.y)) : Vector2.zero;
+                        _coinCursorRt.anchoredPosition = new Vector2(Mathf.Round(_coinCursorRt.anchoredPosition.x / PX) * PX, Mathf.Round(_coinCursorRt.anchoredPosition.y / PX) * PX) + j * PX;
+                    }
                     float k = _state.coinSizeLevel >= 6 ? 2f : (_state.coinSizeLevel >= 3 ? 1.5f : 1f);
                     _coinCursorRt.localScale = new Vector3(k, k, 1f);
                     _coinCursorRt.localRotation = Quaternion.identity;
@@ -1230,7 +1338,7 @@ namespace MidnightScratch
                     bool storyEvent = _engine.ApplyCardResult(_state, roll, out _, out bool wonNow);
                     if (roll.totalPayout > 0)
                     {
-                        _audio?.PlaySfx("sfx_coin_clink", 0.55f, 0.15f);
+                        SpawnCoinFountain(_autoScratcherRt, roll.totalPayout, 3);
                         _dialogue?.SpawnFloatingText(_autoScratcherRt.position + new Vector3(0, 90, 0),
                             $"+{MoneyFmt.Format(roll.totalPayout)}", Pal.Lime2, 30f);
                     }

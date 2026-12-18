@@ -15,6 +15,7 @@ from pixlib import ART_DIR, DATA_DIR, palette_check  # noqa: E402
 from PIL import Image  # noqa: E402
 
 PACKS = ["uikit", "icons", "cards", "station", "props"]
+PACK_ARGS = {"station": ["bg", "port", "cast"]}   # station.py builds only the cast sheet by default
 
 
 def run_packs():
@@ -24,7 +25,7 @@ def run_packs():
             print(f"!! missing pack {p}")
             continue
         print(f"== {p}")
-        subprocess.check_call([sys.executable, path], cwd=HERE)
+        subprocess.check_call([sys.executable, path] + PACK_ARGS.get(p, []), cwd=HERE)
 
 
 def write_unity_manifest():

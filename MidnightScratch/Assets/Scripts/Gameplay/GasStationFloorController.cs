@@ -22,6 +22,36 @@ namespace MidnightScratch
         const float WalkSpeed = 84f;   // art px per second
 
         private RectTransform _stage;
+        private Image _tubeOff, _tubeDim;
+
+        // Act renovations painted over the station wall (native px, draw order matters: later glows are baked over earlier pieces).
+        private struct Upgrade { public string key; public int x, y, w, h, act; public Upgrade(string k, int x, int y, int w, int h, int a) { key = k; this.x = x; this.y = y; this.w = w; this.h = h; act = a; } }
+        private static readonly Upgrade[] Upgrades =
+        {
+            new Upgrade("upg_a2_string_lights", 0, 40, 480, 9, 2),
+            new Upgrade("upg_a2_neon_dogs", 226, 108, 41, 28, 2),
+            new Upgrade("upg_a2_stools", 232, 190, 68, 25, 2),
+            new Upgrade("upg_a3_backroom", 306, 120, 56, 95, 3),
+            new Upgrade("upg_a3_rope", 307, 189, 54, 27, 3),
+            new Upgrade("upg_a3_arcade", 0, 151, 25, 64, 3),
+            new Upgrade("upg_a4_vault", 306, 120, 56, 96, 4),
+            new Upgrade("upg_a4_camera", 294, 39, 16, 10, 4),
+            new Upgrade("upg_a4_money_counter", 450, 134, 20, 15, 4),
+            new Upgrade("upg_a5_trim", 0, 144, 480, 9, 5),
+            new Upgrade("upg_a5_shield66", 312, 44, 39, 39, 5),
+            new Upgrade("upg_a5_disco", 232, 52, 16, 18, 5),
+            new Upgrade("upg_a5_flecks_0", 4, 52, 435, 71, 5),
+            new Upgrade("upg_a6_carpet", 21, 218, 346, 20, 6),
+            new Upgrade("upg_a6_chandelier", 432, 36, 41, 25, 6),
+            new Upgrade("upg_a6_throne", 411, 132, 33, 50, 6),
+            new Upgrade("upg_a6_gild", 306, 120, 56, 88, 6),
+        };
+        private readonly List<(Image img, int act)> _upgradeImgs = new List<(Image, int)>();
+        private Image _flecks;
+        private Sprite[] _fleckFrames;
+        private float _fleckTimer;
+        private float _flickerWait = 3f, _flickerStep;
+        private int _flickerLeft;
         private RectTransform _playerRt;
         private Image _playerImg;
         private RectTransform _promptRt;
@@ -97,6 +127,28 @@ namespace MidnightScratch
             var bg = UIStyleHelper.CreateImage("StationBg", _stage, "bg_gas_station", false);
             UIStyleHelper.Stretch(bg.rectTransform);
             bg.raycastTarget = false;
+
+            _upgradeImgs.Clear();
+            foreach (var u in Upgrades)
+            {
+                var img = UIStyleHelper.Pix("Upg_" + u.key, _stage, u.key);
+                UIStyleHelper.PlaceIn(img.rectTransform, u.x, u.y, u.w, u.h);
+                img.raycastTarget = false;
+                img.gameObject.SetActive(false);
+                _upgradeImgs.Add((img, u.act));
+                if (u.key == "upg_a5_flecks_0") _flecks = img;
+            }
+            _fleckFrames = new[] { UIStyleHelper.LoadArt("upg_a5_flecks_0"), UIStyleHelper.LoadArt("upg_a5_flecks_1") };
+
+            // The middle pendant tube is on its last legs: a dead-diffuser overlay blinks in short stutters
+            _tubeOff = UIStyleHelper.Pix("TubeFlicker", _stage, "fx_tube_off");
+            UIStyleHelper.PlaceIn(_tubeOff.rectTransform, 208, 49, 64, 3);
+            _tubeOff.raycastTarget = false;
+            _tubeOff.enabled = false;
+            _tubeDim = UIStyleHelper.CreatePanel("TubeDim", _stage, Pal.A(Pal.Ink, 0.10f));
+            UIStyleHelper.PlaceIn(_tubeDim.rectTransform, 150, 40, 180, 168);
+            _tubeDim.raycastTarget = false;
+            _tubeDim.enabled = false;
 
             // Click/tap the painting itself: walk there, then interact.
             AddClickZone("ClickDoors", 16, 92, 84, 116, "doors");
@@ -248,6 +300,8 @@ namespace MidnightScratch
                 int need = n.id == "brenda" ? 2 : n.id == "vinnie" ? 3 : 4;
                 n.go.SetActive(_state.currentAct >= need);
             }
+            foreach (var (img, act) in _upgradeImgs)
+                img.gameObject.SetActive(_state.currentAct >= act);
 
             int idx = Mathf.Clamp(_state.currentAct - 1, 0, _config.storyActs.Count - 1);
             var actDef = _config.storyActs[idx];
@@ -255,10 +309,53 @@ namespace MidnightScratch
                 _stationBannerText.text = actDef.stationUpgradeName;
         }
 
+        private void AnimateMirrorBall(float dt)
+        {
+            if (_flecks == null || !_flecks.gameObject.activeSelf || _fleckFrames[1] == null) return;
+            _fleckTimer += dt;
+            if (_fleckTimer < 0.2f) return;  // ~5 fps, a lazy disco spin
+            _fleckTimer = 0f;
+            _flecks.sprite = _flecks.sprite == _fleckFrames[0] ? _fleckFrames[1] : _fleckFrames[0];
+        }
+
+        private void AnimateTubeFlicker(float dt)
+        {
+            if (_tubeOff == null) return;
+            // Act 1's upgrade is literally "Flickering Neon Fixed": from act 2 the tube behaves
+            if (_state != null && _state.currentAct >= 2)
+            {
+                _tubeOff.enabled = _tubeDim.enabled = false;
+                _flickerLeft = 0;
+                return;
+            }
+            if (_flickerLeft > 0)
+            {
+                _flickerStep -= dt;
+                if (_flickerStep <= 0f)
+                {
+                    _flickerLeft--;
+                    bool off = _flickerLeft > 0 && (_flickerLeft % 2 == 1);
+                    _tubeOff.enabled = off;
+                    _tubeDim.enabled = off;
+                    _flickerStep = UnityEngine.Random.Range(0.04f, 0.11f);
+                }
+                return;
+            }
+            _flickerWait -= dt;
+            if (_flickerWait <= 0f)
+            {
+                _flickerLeft = UnityEngine.Random.Range(2, 4) * 2 + 1;
+                _flickerStep = 0f;
+                _flickerWait = UnityEngine.Random.Range(3.5f, 8f);
+            }
+        }
+
         private void Update()
         {
             if (RootObject == null || !RootObject.activeSelf) return;
             AnimateNpcs();
+            AnimateTubeFlicker(Time.unscaledDeltaTime);
+            AnimateMirrorBall(Time.unscaledDeltaTime);
             if (_dialogue != null && (_dialogue.IsDialogueOpen || _dialogue.IsTitleOpen)) return;
 
             if (_touchControlsGroup != null)

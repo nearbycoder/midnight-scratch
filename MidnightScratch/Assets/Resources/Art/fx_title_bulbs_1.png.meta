@@ -1,0 +1,1064 @@
+fileFormatVersion: 2
+guid: 26be60ffdaf6047db91ad326c4acd104
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6202334912096232017
+    second: fx_title_bulbs_1_0
+  - first:
+      213: -7235868259960787545
+    second: fx_title_bulbs_1_1
+  - first:
+      213: 7424366464804480990
+    second: fx_title_bulbs_1_2
+  - first:
+      213: -6991955019836640253
+    second: fx_title_bulbs_1_3
+  - first:
+      213: -256441286678273817
+    second: fx_title_bulbs_1_4
+  - first:
+      213: -5180382072118517278
+    second: fx_title_bulbs_1_5
+  - first:
+      213: -8771077332191529719
+    second: fx_title_bulbs_1_6
+  - first:
+      213: 3629893306829090321
+    second: fx_title_bulbs_1_7
+  - first:
+      213: -1189438897621403675
+    second: fx_title_bulbs_1_8
+  - first:
+      213: 8002716916007717530
+    second: fx_title_bulbs_1_9
+  - first:
+      213: -1011833291595914926
+    second: fx_title_bulbs_1_10
+  - first:
+      213: 6820821032062210654
+    second: fx_title_bulbs_1_11
+  - first:
+      213: 6623702800930795131
+    second: fx_title_bulbs_1_12
+  - first:
+      213: -2944646238624076061
+    second: fx_title_bulbs_1_13
+  - first:
+      213: -7189820861505009448
+    second: fx_title_bulbs_1_14
+  - first:
+      213: -6652972357625670997
+    second: fx_title_bulbs_1_15
+  - first:
+      213: -5339061939143602754
+    second: fx_title_bulbs_1_16
+  - first:
+      213: -3496738691006786345
+    second: fx_title_bulbs_1_17
+  - first:
+      213: 566266193240316914
+    second: fx_title_bulbs_1_18
+  - first:
+      213: -6299185608392924072
+    second: fx_title_bulbs_1_19
+  - first:
+      213: -1011399313177589056
+    second: fx_title_bulbs_1_20
+  - first:
+      213: -8551715014191233102
+    second: fx_title_bulbs_1_21
+  - first:
+      213: 6813592332149699839
+    second: fx_title_bulbs_1_22
+  - first:
+      213: 380625042715545798
+    second: fx_title_bulbs_1_23
+  - first:
+      213: 9034409770427628651
+    second: fx_title_bulbs_1_24
+  - first:
+      213: 3380193716810187817
+    second: fx_title_bulbs_1_25
+  - first:
+      213: 887919905706631555
+    second: fx_title_bulbs_1_26
+  - first:
+      213: -6339521921083209907
+    second: fx_title_bulbs_1_27
+  - first:
+      213: 7783345779255274334
+    second: fx_title_bulbs_1_28
+  - first:
+      213: 2228612864873432015
+    second: fx_title_bulbs_1_29
+  - first:
+      213: 3265884415431478017
+    second: fx_title_bulbs_1_30
+  - first:
+      213: -6107475948160176568
+    second: fx_title_bulbs_1_31
+  - first:
+      213: 925670594551239047
+    second: fx_title_bulbs_1_32
+  - first:
+      213: -4566741014548095898
+    second: fx_title_bulbs_1_33
+  - first:
+      213: -2083524802345333956
+    second: fx_title_bulbs_1_34
+  - first:
+      213: -3835575735236732733
+    second: fx_title_bulbs_1_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 25
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_0
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 152ef7dbdbe131650800000000000000
+      internalID: 6202334912096232017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_1
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ad6383a728059b90800000000000000
+      internalID: -7235868259960787545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_2
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed76ef8b6f5a80760800000000000000
+      internalID: 7424366464804480990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_3
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 304b02554f597fe90800000000000000
+      internalID: -6991955019836640253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_4
+      rect:
+        serializedVersion: 2
+        x: 193
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e02cc92200f07cf0800000000000000
+      internalID: -256441286678273817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_5
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e1e296c3f59b18b0800000000000000
+      internalID: -5180382072118517278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_6
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9053e3533afd64680800000000000000
+      internalID: -8771077332191529719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_7
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11ead160bb8ff5230800000000000000
+      internalID: 3629893306829090321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_8
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e77e31ef934e7fe0800000000000000
+      internalID: -1189438897621403675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_9
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9a46a882ac5f0f60800000000000000
+      internalID: 8002716916007717530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_10
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 251e2827bfe35f1f0800000000000000
+      internalID: -1011833291595914926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_11
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e52d494279c68ae50800000000000000
+      internalID: 6820821032062210654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_12
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 248
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7e6d338a9e1ceb50800000000000000
+      internalID: 6623702800930795131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_13
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 237
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ee2f9de8d38227d0800000000000000
+      internalID: -2944646238624076061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_14
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 231
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d80d4f0500a83c90800000000000000
+      internalID: -7189820861505009448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_15
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 219
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba29a33c3e4eba3a0800000000000000
+      internalID: -6652972357625670997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_16
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 213
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebd89833477d7e5b0800000000000000
+      internalID: -5339061939143602754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_17
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 201
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d41d22efa6197fc0800000000000000
+      internalID: -3496738691006786345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_18
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 195
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fbd6604a18cbd700800000000000000
+      internalID: 566266193240316914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_19
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 183
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 854ac7d401cc498a0800000000000000
+      internalID: -6299185608392924072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_20
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 177
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cac9fbeea9c6f1f0800000000000000
+      internalID: -1011399313177589056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_21
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 165
+        width: 6
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b7c1c6e084325980800000000000000
+      internalID: -8551715014191233102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_22
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 159
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff4bb1a402ebe8e50800000000000000
+      internalID: 6813592332149699839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_23
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c09dafa570484500800000000000000
+      internalID: 380625042715545798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_24
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6c38a1e1dba06d70800000000000000
+      internalID: 9034409770427628651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_25
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9248a72c64cd8ee20800000000000000
+      internalID: 3380193716810187817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_26
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38164a82376825c00800000000000000
+      internalID: 887919905706631555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_27
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d478808a66e7508a0800000000000000
+      internalID: -6339521921083209907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_28
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5beb809fbff30c60800000000000000
+      internalID: 7783345779255274334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_29
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc385a8c79f9dee10800000000000000
+      internalID: 2228612864873432015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_30
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10b074b8290c25d20800000000000000
+      internalID: 3265884415431478017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_31
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84eaba3ebf2ed3ba0800000000000000
+      internalID: -6107475948160176568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_32
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78150475084a8dc00800000000000000
+      internalID: 925670594551239047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_33
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66c57ae2e3daf90c0800000000000000
+      internalID: -4566741014548095898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_34
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3b8d733b35d513e0800000000000000
+      internalID: -2083524802345333956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fx_title_bulbs_1_35
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 158
+        width: 16
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c85b18c03c45cac0800000000000000
+      internalID: -3835575735236732733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}
+  blockCollection:
+    blocks: []
+  references:
+    version: 2
+    RefIds: []

@@ -79,6 +79,10 @@ namespace MidnightScratch
         private Button _continueBtn;
 
         private Image _starburstImg;
+        private Image _ribbonImg;
+        private TextMeshProUGUI _bannerWhat;
+        private string _burstKey = "ui_starburst";
+        private bool _burstFrameB;
         private Vector2 _titleLogoBase;
         private float _burstFlipTimer;
 
@@ -165,11 +169,19 @@ namespace MidnightScratch
             UIStyleHelper.AutoSize(_bannerCustomTitle, 30, 60);
             UIStyleHelper.SetTextFx(_bannerCustomTitle, UIStyleHelper.TxtFx.Outline);
 
-            var plate = UIStyleHelper.Slice("SubPlate", _bannerRoot, "ui_btn_ink");
-            UIStyleHelper.PlaceIn(plate.rectTransform, 20, 156, 260, 24);
-            _bannerSub = UIStyleHelper.CreateText("BannerSub", plate.transform, "+$12,500", 40, Pal.White);
-            UIStyleHelper.Inset(_bannerSub.rectTransform, 4, 1, 4, 4);
-            UIStyleHelper.AutoSize(_bannerSub, 20, 40);
+            var plate = UIStyleHelper.Pix("SubRibbon", _bannerRoot, "ui_prize_ribbon");
+            UIStyleHelper.PlaceIn(plate.rectTransform, 18, 150, 264, 34);
+            _ribbonImg = plate;
+            _bannerSub = UIStyleHelper.CreateText("BannerSub", plate.transform, "+$12,500", 75, Pal.Gold3);
+            UIStyleHelper.Inset(_bannerSub.rectTransform, 24, 0, 24, 6);
+            _bannerSub.textWrappingMode = TextWrappingModes.NoWrap;
+            UIStyleHelper.AutoSize(_bannerSub, 37, 75);
+            // what won, in small print under the ribbon
+            _bannerWhat = UIStyleHelper.CreateText("BannerWhat", _bannerRoot, "", 37, Pal.White, TextAlignmentOptions.Center);
+            UIStyleHelper.PlaceIn(_bannerWhat.rectTransform, 0, 184, 300, 14);
+            _bannerWhat.textWrappingMode = TextWrappingModes.NoWrap;
+            UIStyleHelper.AutoSize(_bannerWhat, 18, 37);
+            UIStyleHelper.SetTextFx(_bannerWhat, UIStyleHelper.TxtFx.Outline);
             _bannerSub.textWrappingMode = TextWrappingModes.NoWrap;
             UIStyleHelper.SetTextFx(_bannerSub, UIStyleHelper.TxtFx.Shadow);
 
@@ -206,6 +218,63 @@ namespace MidnightScratch
             _dialoguePanel.SetActive(false);
         }
 
+        private Image _titleTwinkle, _titleBulbs, _farCarHead, _farCarTail;
+        private RectTransform _titleArtRt;
+        private float _titleClock, _twinkleClock, _farCarX, _puffClock;
+        private int _bulbPhase;
+        private class Puff { public RectTransform rt; public Image img; public float x, y, age; }
+        private readonly List<Puff> _puffs = new List<Puff>();
+
+        /// <summary>Title screen ambience. Everything steps on whole art pixels and swaps hand-drawn frames.</summary>
+        private void AnimateTitle(float dt)
+        {
+            if (_titleArtRt == null) return;
+            _titleClock += dt;
+            // marquee chase: 3-phase, ~6 steps a second
+            int phase = Mathf.FloorToInt(_titleClock * 6f) % 3;
+            if (phase != _bulbPhase) { _bulbPhase = phase; _titleBulbs.sprite = UIStyleHelper.LoadArt("fx_title_bulbs_" + phase); }
+            // twinkles: show a random frame briefly, then nothing for a beat
+            _twinkleClock -= dt;
+            if (_twinkleClock <= 0f)
+            {
+                bool show = !_titleTwinkle.enabled;
+                _titleTwinkle.enabled = show;
+                if (show) _titleTwinkle.sprite = UIStyleHelper.LoadArt("fx_title_twinkle_" + UnityEngine.Random.Range(0, 4));
+                _twinkleClock = show ? UnityEngine.Random.Range(0.12f, 0.22f) : UnityEngine.Random.Range(0.25f, 0.7f);
+            }
+            // far highway: a car's headlights crawl along the mesa line, hidden behind cactus/pillars/store
+            _farCarX += dt * 16f;
+            if (_farCarX > 330f) _farCarX = -UnityEngine.Random.Range(40f, 160f);
+            int cx = Mathf.RoundToInt(_farCarX);
+            bool hidden = cx < 36 || (cx >= 50 && cx <= 60) || (cx >= 266 && cx <= 277) || cx > 316;
+            _farCarHead.enabled = _farCarTail.enabled = !hidden;
+            UIStyleHelper.PlaceIn(_farCarHead.rectTransform, cx + 1, 161, 2, 1);
+            UIStyleHelper.PlaceIn(_farCarTail.rectTransform, cx, 161, 1, 1);
+            // exhaust: a puff every ~0.4s from under the popped hood, rising and drifting right
+            _puffClock -= dt;
+            if (_puffClock <= 0f && _puffs.Count < 12)
+            {
+                _puffClock = UnityEngine.Random.Range(0.32f, 0.5f);
+                var img = UIStyleHelper.Pix("Puff", _titleArtRt, "fx_puff_0");
+                img.raycastTarget = false;
+                _puffs.Add(new Puff { rt = img.rectTransform, img = img, x = 212 + UnityEngine.Random.Range(-1f, 1f), y = 190 });
+            }
+            for (int i = _puffs.Count - 1; i >= 0; i--)
+            {
+                var p = _puffs[i];
+                p.age += dt;
+                p.x += dt * (9f + p.age * 5f);
+                p.y -= dt * (15f - p.age * 2.5f);
+                string key = p.age < 0.4f ? "fx_puff_0" : p.age < 0.9f ? "fx_puff_1" : p.age < 1.5f ? "fx_puff_2" :
+                             p.age < 2.2f ? "fx_puff_3" : p.age < 2.6f ? "fx_puff_fade_0" : "fx_puff_fade_1";
+                if (p.age > 3.0f) { Destroy(p.rt.gameObject); _puffs.RemoveAt(i); continue; }
+                var spr = UIStyleHelper.LoadArt(key);
+                if (p.img.sprite != spr) p.img.sprite = spr;
+                var n = UIStyleHelper.NativeSize(key) / UIStyleHelper.PX;
+                UIStyleHelper.PlaceIn(p.rt, Mathf.Round(p.x - n.x / 2f), Mathf.Round(p.y - n.y / 2f), n.x, n.y);
+            }
+        }
+
         private void BuildTitleScreen(Action onNewGame, Action onContinue, Action onOpenSettings)
         {
             var bg = UIStyleHelper.CreatePanel("TitleScreen", _root, Pal.Ink);
@@ -215,6 +284,17 @@ namespace MidnightScratch
 
             var art = UIStyleHelper.Pix("TitleArt", bg.transform, "bg_title");
             UIStyleHelper.Place(art.rectTransform, 0, 0, 480, 270, Anc.C);
+
+            // living night: twinkling stars, a chasing marquee, a distant car on the far highway, exhaust puffs
+            _titleTwinkle = UIStyleHelper.Pix("Twinkle", art.transform, "fx_title_twinkle_0");
+            UIStyleHelper.Stretch(_titleTwinkle.rectTransform);
+            _titleBulbs = UIStyleHelper.Pix("Bulbs", art.transform, "fx_title_bulbs_0");
+            UIStyleHelper.Stretch(_titleBulbs.rectTransform);
+            _farCarHead = UIStyleHelper.CreatePanel("FarCarHead", art.transform, Pal.White);
+            _farCarTail = UIStyleHelper.CreatePanel("FarCarGlow", art.transform, Pal.Gold3);
+            foreach (var g in new Graphic[] { _titleTwinkle, _titleBulbs, _farCarHead, _farCarTail }) g.raycastTarget = false;
+            _titleArtRt = art.rectTransform;
+            _farCarX = -40f;
 
             var logo = UIStyleHelper.Pix("Logo", bg.transform, "ui_title_logo");
             _titleLogoRt = logo.rectTransform;
@@ -373,7 +453,10 @@ namespace MidnightScratch
             bool isMega = mega || title.Contains("MEGA PRIZE");
 
             bool isJackpot = title.Contains("JACKPOT");
-            _starburstImg.sprite = UIStyleHelper.LoadArt(isMega ? "ui_starburst_mega" : "ui_starburst");
+            _burstKey = isMega ? "ui_starburst_mega" : "ui_starburst";
+            _burstFrameB = false;
+            _starburstImg.sprite = UIStyleHelper.LoadArt(_burstKey);
+            if (_ribbonImg != null) _ribbonImg.sprite = UIStyleHelper.LoadArt(isMega ? "ui_prize_ribbon_mega" : "ui_prize_ribbon");
             if (isBig || isMega || isJackpot)
             {
                 string key = isMega ? "ui_mega_prize_text" : (isJackpot ? "ui_jackpot_text" : "ui_big_prize_text");
@@ -393,7 +476,16 @@ namespace MidnightScratch
                 _starburstImg.enabled = true;
             }
 
-            _bannerSub.text = subtitle;
+            // "WHAT WON  +$AMOUNT" -> amount on the ribbon, description underneath
+            string amount = subtitle, what = "";
+            int plus = subtitle.LastIndexOf('+');
+            if (plus > 0 && plus < subtitle.Length - 1)
+            {
+                amount = subtitle.Substring(plus).Trim();
+                what = subtitle.Substring(0, plus).Trim();
+            }
+            _bannerSub.text = amount;
+            if (_bannerWhat != null) _bannerWhat.text = what;
             _bannerDuration = duration;
             _bannerTimer = duration;
             _bannerRoot.gameObject.SetActive(true);
@@ -508,6 +600,7 @@ namespace MidnightScratch
             float dt = Time.unscaledDeltaTime;
 
             // Gentle fun neon marquee bob on title screen logo
+            if (IsTitleOpen) AnimateTitle(dt);
             if (IsTitleOpen && _titleLogoRt != null)
             {
                 // lazy one-pixel float, like a sign on a spring
@@ -554,12 +647,13 @@ namespace MidnightScratch
                 float elapsed = _bannerDuration - _bannerTimer;
                 float scale = elapsed < 0.05f ? 0.5f : (elapsed < 0.13f ? 1.25f : 1f);
                 _bannerRoot.localScale = new Vector3(scale, scale, 1f);
-                // shimmer: mirror the burst every few frames (alternating rays swap colours) — no smeary rotation
+                // flicker: swap between two hand-drawn burst frames (spikes offset half a step) — no smeary rotation
                 _burstFlipTimer += dt;
-                if (_starburstRt != null && _burstFlipTimer > 0.09f)
+                if (_starburstImg != null && _burstFlipTimer > 0.08f)
                 {
                     _burstFlipTimer = 0f;
-                    _starburstRt.localScale = new Vector3(-_starburstRt.localScale.x, 1f, 1f);
+                    _burstFrameB = !_burstFrameB;
+                    _starburstImg.sprite = UIStyleHelper.LoadArt(_burstKey + (_burstFrameB ? "_b" : ""));
                 }
                 if (_bannerTimer <= 0f)
                     _bannerRoot.gameObject.SetActive(false);

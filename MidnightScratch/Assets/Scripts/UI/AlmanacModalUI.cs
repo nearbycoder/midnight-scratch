@@ -80,7 +80,7 @@ namespace MidnightScratch
             _stampsHeader = UIStyleHelper.Label(tag.transform, "0 Lucky Stamps", 22, 4, 100, 12, 30, Pal.Ink);
 
             var closeBtn = UIStyleHelper.Btn("CloseBtn", dim.transform, "", "red", 20, Close);
-            UIStyleHelper.Place(closeBtn.GetComponent<RectTransform>(), 370, 26, 22, 20, Anc.C);
+            UIStyleHelper.Place(closeBtn.GetComponent<RectTransform>(), 374, 34, 22, 20, Anc.C);  // pinned over the book's top-right corner
             var x = UIStyleHelper.Pix("X", closeBtn.transform, "ico_cross");
             x.rectTransform.anchoredPosition = new Vector2(0, 1 * UIStyleHelper.PX);
 

@@ -11,7 +11,7 @@ Pixel-art rules (see tools/pixel/STYLE.md):
   * Scene changes are ordered-dither (Bayer) dissolves on the art-pixel grid.
 Audio is the game's own music + SFX from MidnightScratch/Assets/Resources/Audio.
 
-Usage:  python3 tools/build_trailer.py      (needs Pillow, numpy and ffmpeg on PATH)
+Usage:  TRAILER_REC=<dir from --record-trailer> python3 tools/build_trailer.py\n        (needs Pillow, numpy and ffmpeg on PATH)
 """
 import math
 import os
@@ -28,7 +28,6 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "pixel"))
 from pixlib import (C, JERSEY_PX, blit, canvas, dither, hline, rect, text, text_size)  # noqa: E402
 
 DOCS_ASSETS = os.path.join(ROOT, "docs", "assets")
-SHOTS = os.path.join(DOCS_ASSETS, "screenshots")
 ART = os.path.join(ROOT, "MidnightScratch", "Assets", "Resources", "Art")
 AUDIO_DIR = os.path.join(ROOT, "MidnightScratch", "Assets", "Resources", "Audio")
 TMP_DIR = os.path.join(tempfile.gettempdir(), "midnight_scratch_trailer")
@@ -49,13 +48,6 @@ _art_cache = {}
 def art(key):
     if key not in _art_cache:
         _art_cache[key] = Image.open(os.path.join(ART, key + ".png")).convert("RGBA")
-    return _art_cache[key]
-
-
-def shot(name):
-    key = "shot:" + name
-    if key not in _art_cache:
-        _art_cache[key] = np.asarray(Image.open(os.path.join(SHOTS, name)).convert("RGB")).copy()
     return _art_cache[key]
 
 
@@ -204,126 +196,56 @@ def scene_opener(i, n):
 TYPE_LINE = "Twelve bucks, a dead car, and it's 3 a.m."
 
 
-def make_shot_scene(name, tag_title, tag_sub, tag_xy, punch=None, punch_at=None):
-    """Full-frame screenshot with a sliding paper caption. punch=(cx, cy) -> exact 2x crop after punch_at frames."""
-    tag = caption_tag(tag_title, tag_sub)
+# ------------------------------------------------------------------ recorded gameplay footage
+# The game records itself: `MidnightScratch --record-trailer <dir>` writes a 30 fps PNG sequence
+# (f00000.png ...), segments.csv (name,start,end frames) and audio.csv (every SFX the game played,
+# per frame, plus the scratch-loop volume envelope). Footage is already 1920x1080 at 4 px per art px.
 
-    def render(i, n):
-        src = shot(name)
-        if punch and i >= punch_at:
-            cx, cy = punch
-            x0 = max(0, min(W - W // 2, cx - W // 4)) // 2 * 2
-            y0 = max(0, min(H - H // 2, cy - H // 4)) // 2 * 2
-            frame = src[y0:y0 + H // 2, x0:x0 + W // 2].repeat(2, axis=0).repeat(2, axis=1).copy()
-        else:
-            frame = src.copy()
-        tx, ty = tag_xy
-        if tx == "R":  # right-aligned with an 8px art margin
-            tx = AW - tag.width - 8
-        p = ease_out((i - 6) / 9)
-        if i >= 6:
+REC_DIR = os.environ.get("TRAILER_REC", "")
+SEGMENTS = {}
+AUDIO_EVENTS = []          # (frame, kind, key, vol, pitch)
+
+
+def load_recording():
+    if not REC_DIR or not os.path.exists(os.path.join(REC_DIR, "segments.csv")):
+        raise SystemExit("set TRAILER_REC to a --record-trailer output directory")
+    for line in open(os.path.join(REC_DIR, "segments.csv")):
+        if line.strip():
+            name, a, b = line.strip().split(",")
+            SEGMENTS[name] = (int(a), int(b))
+    for line in open(os.path.join(REC_DIR, "audio.csv")):
+        if line.strip():
+            kind, f, key, vol, pitch = line.strip().split(",")
+            AUDIO_EVENTS.append((int(f), kind, key, float(vol), float(pitch)))
+
+
+def rec_frame(idx):
+    return np.asarray(Image.open(os.path.join(REC_DIR, f"f{idx:05d}.png")).convert("RGB")).copy()
+
+
+FOOTAGE_USE = {}           # label -> (first recorded frame, n frames) for audio placement
+
+
+def footage_scene(seg, label, tag_title=None, tag_sub=None, tag_xy=(8, 132), trim=0.0, seconds=None):
+    """Recorded gameplay with a sliding paper caption. Returns (seconds, render, label)."""
+    a, b = SEGMENTS[seg]
+    first = a + int(round(trim * FPS))
+    n = (b - first) if seconds is None else min(b - first, int(round(seconds * FPS)))
+    FOOTAGE_USE[label] = (first, n)
+    tag = caption_tag(tag_title, tag_sub) if tag_title else None
+
+    def render(i, nn):
+        frame = rec_frame(first + min(i, n - 1))
+        if tag is not None and i >= 8:
+            tx, ty = tag_xy
+            if tx == "R":
+                tx = AW - tag.width - 8
+            p = ease_out((i - 8) / 9)
             x = int(round(AW + 4 + (tx - AW - 4) * p))
             paste_up(frame, tag, x, ty)
         return frame
-    return render
+    return (n / FPS, render, label)
 
-
-SCRATCH_SYMS = ["sym_penny", "sym_clover", "sym_penny"]
-
-
-def scene_scratch(i, n):
-    img = felt_bg()
-    lamp = art("prop_lamp")
-    blit(img, lamp, 300 + 50 - lamp.width // 2, -4)
-    # headline
-    head = big_words("SCRATCH.", C.gold2, k=3)
-    blit(img, head, 36, 80)
-    if i >= 8:
-        text(img, 40, 80 + head.height + 8, "Rub the foil. Match two to win.", C.lime3, name="jersey", size=JERSEY_PX)
-    # ticket with a live foil
-    cx, cy = 300, 70
-    card = art("card_lucky_penny").copy()
-    px0, py0, pw, ph = 10, 89, 80, 30
-    under = canvas(pw, ph, C.paper0)
-    win = i >= SCRATCH_DONE
-    for k_, key in enumerate(SCRATCH_SYMS):
-        sx = 6 + k_ * 26
-        if win and key == "sym_penny":
-            rect(under, sx - 2, 5, 20, 20, C.lime3)
-        blit(under, art(key), sx, 7)
-    foil = card.crop((px0, py0, px0 + pw, py0 + ph))
-    mask = SCRATCH_MASKS[min(i, len(SCRATCH_MASKS) - 1)]
-    fa = np.asarray(foil).copy()
-    fa[mask] = 0
-    foil = Image.fromarray(fa)
-    window = under.copy()
-    window.alpha_composite(foil)
-    card.paste(window, (px0, py0))
-    # hard shadow
-    sh = canvas(card.width, card.height)
-    rect(sh, 0, 0, card.width, card.height, C.ink)
-    blit(img, sh, cx + 3, cy + 3)
-    blit(img, card, cx, cy)
-    # the coin doing the scratching
-    if SCRATCH_START <= i < SCRATCH_DONE:
-        bx, by = SCRATCH_PATH[i - SCRATCH_START]
-        coin = art("coin_copper")
-        blit(img, coin, cx + px0 + bx - 8, cy + py0 + by - 12)
-    if win:
-        j = i - SCRATCH_DONE
-        if j >= 2:
-            burst = art("ui_starburst")
-            b = burst.crop((50, 50, 150, 150))
-            bx_, by_ = 118, 196  # beside the headline, so the matched pennies stay visible
-            if j < 4:
-                b = b.resize((50, 50), Image.NEAREST)
-                blit(img, b, bx_ - 25, by_ - 25)
-            else:
-                blit(img, b, bx_ - 50, by_ - 50)
-        if j >= 4:
-            prize = big_words("+$10", C.lime2, k=3)
-            blit(img, prize, 118 - prize.width // 2, 196 - prize.height // 2)
-    return up(img)
-
-
-def _build_scratch_masks(n):
-    """Pre-compute the foil-erase mask per frame from a zig-zag coin path (5x5 brush)."""
-    pw, ph = 80, 30
-    path = []
-    rows = [3, 9, 15, 21, 27]
-    x, d = 0, 1
-    for r in rows:
-        xs = range(0, pw + 1, 6) if d > 0 else range(pw, -1, -6)
-        for x in xs:
-            path.append((x, r))
-        d = -d
-    masks = []
-    m = np.zeros((ph, pw), dtype=bool)
-    brush = [(dx, dy) for dx in range(-3, 4) for dy in range(-3, 4) if abs(dx) + abs(dy) <= 4]
-    prev = None
-    for f in range(n):
-        if SCRATCH_START <= f < SCRATCH_START + len(path):
-            cx, cy = path[f - SCRATCH_START]
-            pts = [(cx, cy)]
-            if prev:  # fill between samples so the stroke is continuous
-                steps = max(abs(cx - prev[0]), abs(cy - prev[1]))
-                pts = [(round(prev[0] + (cx - prev[0]) * s / steps), round(prev[1] + (cy - prev[1]) * s / steps))
-                       for s in range(1, steps + 1)] if steps else pts
-            for (qx, qy) in pts:
-                for dx, dy in brush:
-                    xx, yy = qx + dx, qy + dy
-                    if 0 <= xx < pw and 0 <= yy < ph:
-                        m[yy, xx] = True
-            prev = (cx, cy)
-        if f >= SCRATCH_START + len(path):
-            m[:] = True
-        masks.append(m.copy())
-    return path, masks
-
-
-SCRATCH_START = 14
-SCRATCH_PATH, SCRATCH_MASKS = None, None
-SCRATCH_DONE = None
 
 CARDS = ["lucky_penny", "roadside_diner", "diesel_dash", "roller_grill", "neon_arcade", "coyote_vault",
          "midnight_express", "tornado_alley", "highway_heist", "golden_rig", "syndicate_black", "crown_jewel"]
@@ -416,24 +338,19 @@ def scene_end(i, n):
 # ------------------------------------------------------------------ timeline
 
 def build_scenes():
-    global SCRATCH_PATH, SCRATCH_MASKS, SCRATCH_DONE
-    scratch_n = int(4.4 * FPS)
-    SCRATCH_PATH, SCRATCH_MASKS = _build_scratch_masks(scratch_n)
-    SCRATCH_DONE = SCRATCH_START + len(SCRATCH_PATH)
+    load_recording()
     return [
         # (seconds, render, label)
-        (5.0, scene_opener, "opener"),
-        (4.4, make_shot_scene("02_gas_station_dialogue.png", "Meet Sal", "NIGHT CLERK, BAD ADVICE", (8, 58)), "sal"),
-        (4.0, make_shot_scene("03_gas_station_floor.png", "Walk the night shift", "A STATION THAT GROWS EVERY ACT", ("R", 58)), "floor"),
-        (scratch_n / FPS, scene_scratch, "scratch"),
-        (4.6, make_shot_scene("04_counter_fresh_card.png", "Upgrade. Automate.", "SCISSORS, MAGNETS, AUTO-SCRATCHERS", (8, 132),
-                              punch=(760, 470), punch_at=60), "counter"),
+        (4.4, scene_opener, "opener"),
+        footage_scene("intro", "intro", "Meet Sal", "NIGHT CLERK, BAD ADVICE", (8, 132), trim=0.3, seconds=4.6),
+        footage_scene("walk", "walk", "Walk the night shift", "A STATION THAT GROWS EVERY ACT", ("R", 58), trim=0.2, seconds=4.4),
+        footage_scene("scratch_penny", "penny", "Scratch it for real", "FOIL CURLS OFF UNDER THE COIN", (8, 160), trim=0.4),
+        footage_scene("scratch_grill", "grill", "Upgrade. Automate.", "BIGGER COINS, AUTO-SCRATCHERS", (8, 160), trim=0.2),
         (4.4, scene_rack, "rack"),
-        (4.2, make_shot_scene("05_counter_big_prize.png", "BIG PRIZES", "WILDS, VAULTS, BINGO LINES", (8, 132),
-                              punch=(900, 520), punch_at=48), "bigprize"),
-        (4.0, make_shot_scene("06_almanac_skill_book.png", "Cash out the shift", "16 PERMANENT ALMANAC PERKS", (8, 150)), "almanac"),
+        footage_scene("bigprize", "bigprize", "BIG PRIZES", "WILDS, VAULTS, BINGO LINES", (8, 160), trim=0.2),
+        footage_scene("almanac", "almanac", "Cash out the shift", "16 PERMANENT ALMANAC PERKS", (8, 226)),
         (4.2, scene_crew, "crew"),
-        (3.4, make_shot_scene("07_settings_xbox_controls.png", "Mouse, gamepad or touch", "HOT-SWAP ANY TIME", ("R", 222)), "controls"),
+        footage_scene("controls", "controls", "Mouse, gamepad or touch", "HOT-SWAP ANY TIME", ("R", 226)),
         (5.4, scene_end, "end"),
     ]
 
@@ -474,7 +391,7 @@ def build_audio(total_sec, starts):
     # music: cozy station loop, then the high-roller groove when the scratching starts
     chill = read_wav("bgm_station_chill")
     high = read_wav("bgm_highroller")
-    switch = starts["scratch"]
+    switch = starts["penny"]
     xf = int(0.25 * SR)
     sw = int(switch * SR)
     seg = chill[:min(len(chill), sw + xf)].copy()
@@ -490,37 +407,48 @@ def build_audio(total_sec, starts):
         lay(clip, pos, 0.55)
         pos += len(high) / SR
 
-    # SFX cues
-    s = starts
+    # synthetic scenes
     lay(read_wav("sfx_coin_clink"), 34 / FPS, 0.8)                        # logo lands
     blip = read_wav("sfx_blip_player")
     for c in range(0, len(TYPE_LINE), 2):                                  # typewriter
         if TYPE_LINE[c] != " ":
             lay(blip, (52 + c * 2) / FPS, 0.55)
-    lay(read_wav("sfx_door_chime"), s["sal"] + 0.1, 0.75)
-    blip_sal = read_wav("sfx_blip_sal")
-    for k_ in range(10):
-        lay(blip_sal, s["sal"] + 1.0 + k_ * 0.09, 0.4)
-    scratch = read_wav("sfx_scratch_loop")
-    t = s["scratch"] + SCRATCH_START / FPS
-    while t < s["scratch"] + SCRATCH_DONE / FPS - 0.05:
-        clip = scratch[:int(min(len(scratch), (s["scratch"] + SCRATCH_DONE / FPS - t) * SR))]
-        lay(clip, t, 0.7)
-        t += len(scratch) / SR
-    lay(read_wav("sfx_spot_pop"), s["scratch"] + SCRATCH_DONE / FPS, 0.9)
-    lay(read_wav("sfx_cash_win"), s["scratch"] + (SCRATCH_DONE + 4) / FPS, 0.85)
-    lay(read_wav("sfx_buy_ticket"), s["counter"] + 0.1, 0.8)
-    lay(read_wav("sfx_upgrade"), s["counter"] + 2.0, 0.8)
-    lay(read_wav("sfx_magnet"), s["rack"] + 0.2, 0.6)
-    lay(read_wav("sfx_big_prize"), s["bigprize"] + 0.05, 0.9)
-    lay(read_wav("sfx_cash_win"), s["bigprize"] + 48 / FPS, 0.8)
-    lay(read_wav("sfx_prestige"), s["almanac"] + 0.1, 0.8)
+    lay(read_wav("sfx_magnet"), starts["rack"] + 0.2, 0.6)
     for k_, (_, _, b) in enumerate(CREW):
         clip = read_wav(b)
         for r in range(3):
-            lay(clip, s["crew"] + (8 + k_ * CREW_POP) / FPS + r * 0.07, 0.6)
-    lay(read_wav("sfx_coin_clink"), s["controls"] + 0.1, 0.7)
-    lay(read_wav("sfx_mega_prize"), s["end"] + 0.1, 0.85)
+            lay(clip, starts["crew"] + (8 + k_ * CREW_POP) / FPS + r * 0.07, 0.6)
+    lay(read_wav("sfx_mega_prize"), starts["end"] + 0.1, 0.85)
+
+    # recorded footage: replay exactly what the game played, frame-accurate
+    cache = {}
+    loop = read_wav("sfx_scratch_loop")
+    for label, (first, nf) in FOOTAGE_USE.items():
+        t0 = starts[label]
+        env = np.zeros(nf + 1, dtype=np.float32)
+        for (f, kind, key, vol, pitch) in AUDIO_EVENTS:
+            if not (first <= f < first + nf):
+                continue
+            at = t0 + (f - first) / FPS
+            if kind == "sfx":
+                if key not in cache:
+                    try:
+                        cache[key] = read_wav(key)
+                    except FileNotFoundError:
+                        continue
+                clip = cache[key]
+                if abs(pitch - 1.0) > 0.01:      # resample for pitch (chipmunk-style, like AudioSource.pitch)
+                    idx = np.arange(0, len(clip) - 1, pitch)
+                    clip = np.interp(idx, np.arange(len(clip)), clip).astype(np.float32)
+                lay(clip, at, vol * 1.1)
+            elif kind == "scr":
+                env[f - first] = vol
+        if env.max() > 0:
+            # continuous scratch loop under a per-frame volume envelope (smoothed between frames)
+            ns = int(nf / FPS * SR)
+            e = np.interp(np.arange(ns) / SR * FPS, np.arange(len(env)), env).astype(np.float32)
+            tiled = np.tile(loop, ns // len(loop) + 1)[:ns]
+            lay(tiled * e, t0, 1.25)
 
     fade_in, fade_out = int(0.3 * SR), int(2.0 * SR)
     out[:fade_in] *= np.linspace(0, 1, fade_in)

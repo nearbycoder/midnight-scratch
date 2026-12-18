@@ -794,22 +794,23 @@ def jackpot():
 
 # =====================================================================  5) STARBURST
 
-def starburst(light, light_rim, dark, dark_rim, core, rays=9):
+def starburst(light, light_rim, dark, dark_rim, core, rays=9, phase=0):
     """Comic prize burst: a straight-edged explosion star (alternating long/short needle spikes with jittered
     angles), wedges in alternating colours, a hard rim band, and a hot core. No curves except the core."""
     W = H = 200
     img = canvas(W, H)
     cx = cy = 100
     n = rays * 2
-    rng = random.Random(66)
+    rng = random.Random(66 + phase)
     step = 2 * math.pi / n
     pts, tips = [], []
     for i in range(n):
-        ang = -math.pi / 2 + i * step + rng.uniform(-0.06, 0.06)
+        # phase 1 = the "flicker" frame: every spike shifted half a step, long/short swapped
+        ang = -math.pi / 2 + (i + 0.5 * phase) * step + rng.uniform(-0.06, 0.06)
         L = (98 if i % 2 == 0 else 78) - rng.randint(0, 6)
         tips.append(ang)
         pts.append((cx + L * math.cos(ang), cy + L * math.sin(ang)))
-        va = -math.pi / 2 + (i + 0.5) * step
+        va = -math.pi / 2 + (i + 0.5 + 0.5 * phase) * step
         r = 44 + rng.randint(-3, 3)
         pts.append((cx + r * math.cos(va), cy + r * math.sin(va)))
     m = Image.new("L", (W, H), 0)
@@ -837,6 +838,43 @@ def starburst(light, light_rim, dark, dark_rim, core, rays=9):
             pix[x, y] = c
     dither_mask(img, lambda x, y: 24 <= math.hypot(x + .5 - cx, y + .5 - cy) < 30 and get(img, x, y) != C.clear,
                 core, lambda x, y: 0.5)
+    outline(img)
+    return img
+
+
+RIB_RED = (C.red0, C.red1, C.red2, C.red3)
+RIB_PURP = (C.purp0, C.purp1, C.purp2, C.purp3)
+
+
+def prize_ribbon(ramp, W=264, H=34):
+    """Prize amount ribbon: a fat banner with gold piping and swallow-tail ends folded behind it."""
+    d0, d1, d2, d3 = ramp
+    img = canvas(W, H)
+    TW, TH, TY = 30, 20, 13
+    for side in (0, 1):
+        tail = canvas(TW, TH)
+        rect(tail, 0, 0, TW, TH, d1)
+        hline(tail, 0, 1, TW, d2)
+        rect(tail, 0, TH - 4, TW, 4, d0)
+        for y in range(TH):
+            depth = 8 - abs(2 * y - (TH - 1)) * 8 // TH
+            for x in range(depth):
+                px(tail, x if side == 0 else TW - 1 - x, y, C.clear)
+        blit(img, tail, 0 if side == 0 else W - TW, TY)
+    bx, bw = 20, W - 40
+    # folds: dark wedge where each tail tucks under the band
+    for k in range(5):
+        vline(img, bx - 1 - k, TY, 5 - k, d0)
+        vline(img, bx + bw + k, TY, 5 - k, d0)
+    rect(img, bx, 2, bw, 24, d1)
+    rect(img, bx, 2, bw, 9, d2)
+    dither(img, bx, 10, bw, 3, d2, 0.5)
+    rect(img, bx, 21, bw, 5, d0)
+    hline(img, bx, 3, bw, d3)
+    hline(img, bx, 5, bw, C.gold2)
+    hline(img, bx, 22, bw, C.gold1)
+    for x in range(bx + 3, bx + bw - 3, 6):
+        px(img, x, 5, C.gold3)
     outline(img)
     return img
 
@@ -1305,7 +1343,11 @@ def main():
     save(mega_prize(), "ui_mega_prize_text")
     save(jackpot(), "ui_jackpot_text")
     save(starburst(C.gold2, C.gold1, C.orng1, C.orng0, C.gold3), "ui_starburst")
+    save(starburst(C.gold2, C.gold1, C.orng1, C.orng0, C.gold3, phase=1), "ui_starburst_b")
     save(starburst(C.pink2, C.pink1, C.purp1, C.purp0, C.gold3), "ui_starburst_mega")
+    save(starburst(C.pink2, C.pink1, C.purp1, C.purp0, C.gold3, phase=1), "ui_starburst_mega_b")
+    save(prize_ribbon(RIB_RED), "ui_prize_ribbon")
+    save(prize_ribbon(RIB_PURP), "ui_prize_ribbon_mega")
     save(gamepad(), "ui_gamepad")
     save(book_open(), "ui_book_open")
     pg, rect_ = pager()
