@@ -46,6 +46,8 @@ namespace MidnightScratch
         private Image _actProgressFill;
         private TextMeshProUGUI _inputPillText;
         private TextMeshProUGUI _toggleViewBtnText;
+        private TextMeshProUGUI _menuBtnText;
+        private float _lastAspect;
         private float _autoSaveTimer;
 
         private void Awake()
@@ -178,6 +180,8 @@ namespace MidnightScratch
 
         private System.Collections.IEnumerator CapturePng(string path)
         {
+            // let pop-ins / slams settle so marketing shots show the resting layout
+            yield return new WaitForSecondsRealtime(0.35f);
             yield return null;
             Canvas.ForceUpdateCanvases();
 
@@ -325,7 +329,7 @@ namespace MidnightScratch
             _scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             _scaler.referenceResolution = new Vector2(1920, 1080);
             _scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            _scaler.matchWidthOrHeight = 0.5f;
+            _scaler.matchWidthOrHeight = 1f;
 
             cObj.AddComponent<GraphicRaycaster>();
 
@@ -335,83 +339,52 @@ namespace MidnightScratch
 
         private void BuildTopHud(Transform parent)
         {
-            // Sleek floating wooden highway-sign HUD strip (NO bulky generic black bar!)
-            var bar = UIStyleHelper.CreateRect("TopFloatingHud", parent);
-            bar.anchorMin = new Vector2(0f, 0.918f);
-            bar.anchorMax = new Vector2(1f, 0.994f);
-            bar.offsetMin = Vector2.zero;
-            bar.offsetMax = Vector2.zero;
+            // Quest note: a pinned paper slip, top-left, like the reference's paper panels.
+            var root = UIStyleHelper.CreateRect("TopHud", parent);
+            UIStyleHelper.Stretch(root);
 
-            // Left floating wooden Quest Sign
-            var questSign = UIStyleHelper.CreateImage("QuestWoodSign", bar, "ui_wood_plank", false, Color.white);
-            questSign.rectTransform.anchorMin = new Vector2(0.012f, 0.04f);
-            questSign.rectTransform.anchorMax = new Vector2(0.555f, 0.96f);
-            questSign.rectTransform.offsetMin = Vector2.zero;
-            questSign.rectTransform.offsetMax = Vector2.zero;
+            var note = UIStyleHelper.Slice("QuestNote", root, "ui_paper");
+            UIStyleHelper.Place(note.rectTransform, 4, 2, 220, 26, Anc.TL);
+            var pin = UIStyleHelper.Pix("Pin", note.transform, "ui_pin_red");
+            pin.rectTransform.anchorMin = pin.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            pin.rectTransform.anchoredPosition = new Vector2(0, -2 * UIStyleHelper.PX);
 
-            _actTitleText = UIStyleHelper.CreateText("ActTitle", questSign.transform, "ACT I: BROKE ON EXIT 49", 14, UIStyleHelper.NeonGold, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, true, true);
-            _actTitleText.enableAutoSizing = true;
-            _actTitleText.fontSizeMin = 10;
-            _actTitleText.fontSizeMax = 15;
-            _actTitleText.rectTransform.anchorMin = new Vector2(0.03f, 0.50f);
-            _actTitleText.rectTransform.anchorMax = new Vector2(0.97f, 0.92f);
-            _actTitleText.rectTransform.offsetMin = Vector2.zero;
-            _actTitleText.rectTransform.offsetMax = Vector2.zero;
+            _actTitleText = UIStyleHelper.Label(note.transform, "Act I: Broke on Exit 49", 6, 2, 150, 11, 30, Pal.Ink);
+            _actTitleText.overflowMode = TextOverflowModes.Ellipsis;
+            _inputPillText = UIStyleHelper.Label(note.transform, "KB+Mouse", 150, 2, 64, 11, 20, Pal.Paper3, TextAlignmentOptions.MidlineRight);
+            _actObjectiveText = UIStyleHelper.Label(note.transform, "", 6, 12, 208, 7, 20, Pal.Ink2);
+            _actObjectiveText.overflowMode = TextOverflowModes.Ellipsis;
 
-            _actObjectiveText = UIStyleHelper.CreateText("ActObj", questSign.transform, "", 11, UIStyleHelper.CreamPaper, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, true, false);
-            _actObjectiveText.enableAutoSizing = true;
-            _actObjectiveText.fontSizeMin = 8;
-            _actObjectiveText.fontSizeMax = 11;
-            _actObjectiveText.rectTransform.anchorMin = new Vector2(0.03f, 0.16f);
-            _actObjectiveText.rectTransform.anchorMax = new Vector2(0.97f, 0.52f);
-            _actObjectiveText.rectTransform.offsetMin = Vector2.zero;
-            _actObjectiveText.rectTransform.offsetMax = Vector2.zero;
-
-            var pBg = UIStyleHelper.CreatePanel("ActProgBg", questSign.transform, UIStyleHelper.InkDark);
-            pBg.rectTransform.anchorMin = new Vector2(0.03f, 0.07f);
-            pBg.rectTransform.anchorMax = new Vector2(0.97f, 0.15f);
-            pBg.rectTransform.offsetMin = Vector2.zero;
-            pBg.rectTransform.offsetMax = Vector2.zero;
-
-            _actProgressFill = UIStyleHelper.CreatePanel("ActProgFill", pBg.transform, UIStyleHelper.NeonGreen);
+            var well = UIStyleHelper.Slice("ActProgBg", note.transform, "ui_inset");
+            UIStyleHelper.PlaceIn(well.rectTransform, 6, 20, 208, 4);
+            _actProgressFill = UIStyleHelper.Slice("ActProgFill", well.transform, "ui_bar_lime");
             _actProgressFill.rectTransform.anchorMin = Vector2.zero;
             _actProgressFill.rectTransform.anchorMax = new Vector2(0.05f, 1f);
             _actProgressFill.rectTransform.offsetMin = Vector2.zero;
             _actProgressFill.rectTransform.offsetMax = Vector2.zero;
 
-            // Right Compact Floating Controls (Input Badge, Floor/Counter Switch, Pocket Pager Gear)
-            var inpBg = UIStyleHelper.CreateImage("InputPill", bar, "ui_wood_plank", false, new Color(0.75f, 0.90f, 1f));
-            inpBg.rectTransform.anchorMin = new Vector2(0.565f, 0.08f);
-            inpBg.rectTransform.anchorMax = new Vector2(0.695f, 0.92f);
-            inpBg.rectTransform.offsetMin = Vector2.zero;
-            inpBg.rectTransform.offsetMax = Vector2.zero;
-            _inputPillText = UIStyleHelper.CreateText("InpTxt", inpBg.transform, "KB + MOUSE", 11, UIStyleHelper.NeonCyan, TextAlignmentOptions.Center, FontStyles.Normal, true, true);
-            UIStyleHelper.Stretch(_inputPillText.rectTransform, 6, 2, 6, 2);
-
-            var toggleBtn = UIStyleHelper.CreateButton("ToggleViewBtn", bar, "COUNTER [TAB]", new Color(0.24f, 0.80f, 0.44f), Color.white, 12, ToggleView, UIStyleHelper.InkDark, "ui_wood_plank");
-            var trt = toggleBtn.GetComponent<RectTransform>();
-            trt.anchorMin = new Vector2(0.703f, 0.08f);
-            trt.anchorMax = new Vector2(0.855f, 0.92f);
-            trt.offsetMin = Vector2.zero;
-            trt.offsetMax = Vector2.zero;
+            // Two small keys above the binder (top-right).
+            var toggleBtn = UIStyleHelper.Btn("ToggleViewBtn", root, "Station", "teal", 40, ToggleView);
+            UIStyleHelper.Place(toggleBtn.GetComponent<RectTransform>(), 344, 3, 76, 18, Anc.TR);
             _toggleViewBtnText = toggleBtn.GetComponentInChildren<TextMeshProUGUI>();
 
-            var setBtn = UIStyleHelper.CreateButton("SettingsPagerBtn", bar, "PAGER [ESC]", new Color(0.32f, 0.92f, 0.42f), UIStyleHelper.NeonGold, 12, () => {
+            var setBtn = UIStyleHelper.Btn("SettingsPagerBtn", root, "Menu", "paper", 40, () => {
                 Audio?.PlaySfx("sfx_spot_pop", 0.7f);
                 SettingsUI.Open();
-            }, UIStyleHelper.InkDark, "ui_wood_plank");
-            var srt = setBtn.GetComponent<RectTransform>();
-            srt.anchorMin = new Vector2(0.863f, 0.08f);
-            srt.anchorMax = new Vector2(0.988f, 0.92f);
-            srt.offsetMin = Vector2.zero;
-            srt.offsetMax = Vector2.zero;
+            });
+            UIStyleHelper.Place(setBtn.GetComponent<RectTransform>(), 422, 3, 54, 18, Anc.TR);
+            _menuBtnText = setBtn.GetComponentInChildren<TextMeshProUGUI>();
         }
 
         private void ApplyUiScale()
         {
             if (_scaler == null || Settings == null) return;
+            // Keep whole-pixel art crisp: match height on wide screens, width on tall ones.
+            float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
+            _scaler.matchWidthOrHeight = aspect >= 16f / 9f ? 1f : 0f;
             float inv = 1f / Mathf.Clamp(Settings.Data.uiScale, 0.85f, 1.15f);
             _scaler.referenceResolution = new Vector2(1920f * inv, 1080f * inv);
+            _lastAspect = aspect;
         }
 
         public void StartNewGame()
@@ -505,13 +478,13 @@ namespace MidnightScratch
 
             if (State.gameBeaten)
             {
-                _actTitleText.text = "★ ENDLESS HIGH-ROLLER MODE — SOVEREIGN OF ROUTE 66 ★";
-                _actObjectiveText.text = $"Lifetime: {MoneyFmt.Format(State.lifetimeEarned)}  •  Crown Wins: {State.crownWins}  •  Stickers: {State.ownedStickers.Count}/12";
+                _actTitleText.text = "Endless: King of Route 66";
+                _actObjectiveText.text = $"Lifetime {MoneyFmt.Format(State.lifetimeEarned)} - Crowns {State.crownWins} - Stickers {State.ownedStickers.Count}/12";
                 _actProgressFill.rectTransform.anchorMax = new Vector2(1f, 1f);
             }
             else
             {
-                _actTitleText.text = actDef.title.ToUpper();
+                _actTitleText.text = actDef.title;
                 string extra = "";
                 float frac = 0f;
 
@@ -538,9 +511,9 @@ namespace MidnightScratch
             {
                 _inputPillText.text = Input.ActiveMode switch
                 {
-                    InputDeviceMode.XboxGamepad => "XBOX PAD",
-                    InputDeviceMode.Touch => "TOUCH MODE",
-                    _ => "KB + MOUSE"
+                    InputDeviceMode.XboxGamepad => "Gamepad",
+                    InputDeviceMode.Touch => "Touch",
+                    _ => "KB+Mouse"
                 };
             }
 
@@ -548,14 +521,20 @@ namespace MidnightScratch
             {
                 string key = Input.GetPromptLabel("[TAB]", "[LB/RB]", "");
                 _toggleViewBtnText.text = CurrentView == ActiveGameView.GasStationFloor
-                    ? $"SCRATCH COUNTER {key}"
-                    : $"GAS STATION {key}";
+                    ? $"Counter {key}".Trim()
+                    : $"Station {key}".Trim();
+            }
+
+            if (_menuBtnText != null && Input != null)
+            {
+                _menuBtnText.text = $"Menu {Input.GetPromptLabel("[Esc]", "[Start]", "")}".Trim();
             }
         }
 
         private void Update()
         {
             if (State == null || Input == null) return;
+            if (Screen.height > 0 && Mathf.Abs((float)Screen.width / Screen.height - _lastAspect) > 0.01f) ApplyUiScale();
 
             if (!DialogueUI.IsTitleOpen)
             {

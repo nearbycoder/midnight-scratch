@@ -21,9 +21,12 @@ namespace MidnightScratch.EditorTools
                 ti.spriteImportMode = SpriteImportMode.Single;
                 ti.mipmapEnabled = false;
                 ti.alphaIsTransparency = true;
-                ti.filterMode = FilterMode.Bilinear;
-                ti.maxTextureSize = 2048;
-                ti.textureCompression = TextureImporterCompression.Compressed;
+                ti.filterMode = FilterMode.Point;          // crisp pixel art
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.npotScale = TextureImporterNPOTScale.None;
+                ti.maxTextureSize = 4096;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                ti.spritePixelsPerUnit = 25;
             }
         }
     }
@@ -44,15 +47,23 @@ namespace MidnightScratch.EditorTools
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var ti = AssetImporter.GetAtPath(path) as TextureImporter;
-                if (ti != null && ti.textureType != TextureImporterType.Sprite)
+                if (ti != null && (ti.textureType != TextureImporterType.Sprite || ti.filterMode != FilterMode.Point
+                                   || ti.textureCompression != TextureImporterCompression.Uncompressed))
                 {
                     ti.textureType = TextureImporterType.Sprite;
                     ti.spriteImportMode = SpriteImportMode.Single;
                     ti.mipmapEnabled = false;
                     ti.alphaIsTransparency = true;
+                    ti.filterMode = FilterMode.Point;
+                    ti.npotScale = TextureImporterNPOTScale.None;
+                    ti.maxTextureSize = 4096;
+                    ti.textureCompression = TextureImporterCompression.Uncompressed;
+                    ti.spritePixelsPerUnit = 25;
                     ti.SaveAndReimport();
                 }
             }
+
+            BuildPixelFontAssets();
 
             // Configure PlayerSettings for all 5+ platforms
             PlayerSettings.companyName = "Route66Indie";
@@ -101,6 +112,64 @@ namespace MidnightScratch.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log($"[MidnightScratch] Scene saved to {MainScenePath} and registered in Build Settings!");
+        }
+
+        /// <summary>
+        /// Bakes the Jersey 10 pixel font into a TMP SDF asset plus Outline/Shadow material presets saved as real
+        /// assets (TMP's outline/underlay are shader_feature keywords: runtime-only materials get stripped in builds).
+        /// </summary>
+        public static void BuildPixelFontAssets()
+        {
+            const string dir = "Assets/Resources/Fonts";
+            const string ttfPath = dir + "/Jersey10-Regular.ttf";
+            const string assetPath = dir + "/Jersey10 SDF.asset";
+            var ttf = AssetDatabase.LoadAssetAtPath<Font>(ttfPath);
+            if (ttf == null) { Debug.LogError("[MidnightScratch] Missing " + ttfPath); return; }
+
+            AssetDatabase.DeleteAsset(assetPath);
+            AssetDatabase.DeleteAsset(dir + "/Jersey10 Outline.mat");
+            AssetDatabase.DeleteAsset(dir + "/Jersey10 Shadow.mat");
+
+            var fa = TMPro.TMP_FontAsset.CreateFontAsset(ttf, 80, 8, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048,
+                TMPro.AtlasPopulationMode.Dynamic, true);
+            fa.name = "Jersey10 SDF";
+            AssetDatabase.CreateAsset(fa, assetPath);
+            fa.atlasTextures[0].name = "Jersey10 SDF Atlas";
+            AssetDatabase.AddObjectToAsset(fa.atlasTextures[0], fa);
+            fa.material.name = "Jersey10 SDF Material";
+            AssetDatabase.AddObjectToAsset(fa.material, fa);
+            string chars = "";
+            for (int c = 32; c < 127; c++) chars += (char)c;
+            chars += "\u00A9\u00B0\u00B7\u00D7\u2019\u201C\u201D\u2014\u2026\u00A2\u00E9";
+            fa.TryAddCharacters(chars, out _);
+            EditorUtility.SetDirty(fa);
+
+            Color ink = new Color(0x14 / 255f, 0x0f / 255f, 0x1e / 255f, 1f);
+
+            var outline = new Material(fa.material) { name = "Jersey10 Outline" };
+            outline.EnableKeyword("OUTLINE_ON");
+            outline.SetFloat("_OutlineWidth", 0.32f);
+            outline.SetColor("_OutlineColor", ink);
+            outline.SetFloat("_FaceDilate", 0.18f);
+            outline.EnableKeyword("UNDERLAY_ON");
+            outline.SetColor("_UnderlayColor", ink);
+            outline.SetFloat("_UnderlayOffsetX", 0.0f);
+            outline.SetFloat("_UnderlayOffsetY", -0.9f);
+            outline.SetFloat("_UnderlayDilate", 0.5f);
+            outline.SetFloat("_UnderlaySoftness", 0f);
+            AssetDatabase.CreateAsset(outline, dir + "/Jersey10 Outline.mat");
+
+            var shadow = new Material(fa.material) { name = "Jersey10 Shadow" };
+            shadow.EnableKeyword("UNDERLAY_ON");
+            shadow.SetColor("_UnderlayColor", new Color(ink.r, ink.g, ink.b, 0.85f));
+            shadow.SetFloat("_UnderlayOffsetX", 0.0f);
+            shadow.SetFloat("_UnderlayOffsetY", -0.8f);
+            shadow.SetFloat("_UnderlayDilate", 0.1f);
+            shadow.SetFloat("_UnderlaySoftness", 0f);
+            AssetDatabase.CreateAsset(shadow, dir + "/Jersey10 Shadow.mat");
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("[MidnightScratch] Baked Jersey10 SDF font asset + Outline/Shadow materials.");
         }
 
         private static void RunBuild(BuildTarget target, BuildTargetGroup group, string outputPath, BuildOptions opts = BuildOptions.None)

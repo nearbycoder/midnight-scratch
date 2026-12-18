@@ -25,18 +25,42 @@ namespace MidnightScratch.Tests
         {
             var cfg = LoadConfig();
             string[] coreArt = {
-                "bg_gas_station", "bg_counter_felt", "ui_xbox_controller",
-                "char_sal", "char_player", "char_brenda", "char_vinnie", "char_sterling",
-                "char_sal_cutout", "char_player_cutout", "char_brenda_cutout", "char_vinnie_cutout", "char_sterling_cutout",
-                "bobble_stage1", "bobble_stage2", "bobble_stage3",
-                "prop_auto_scratcher", "prop_magnet", "prop_tip_jar",
+                "bg_gas_station", "bg_counter_mat", "bg_title", "ui_title_logo",
+                "ui_paper", "ui_paper_aged", "ui_inset", "ui_inset_paper", "ui_case", "ui_crate", "ui_speech", "ui_speech_tail",
+                "ui_tab_on", "ui_tab_off", "ui_spot", "ui_spot_win", "ui_book_open", "ui_gamepad",
+                "ui_starburst", "ui_starburst_mega", "ui_big_prize_text", "ui_mega_prize_text", "ui_jackpot_text",
+                "npc_sal", "npc_sal_1", "npc_brenda", "npc_brenda_1", "npc_vinnie", "npc_vinnie_1", "npc_sterling", "npc_sterling_1",
+                "player_idle_0", "player_idle_1", "player_walk_0", "player_walk_1", "player_walk_2", "player_walk_3",
+                "portrait_sal", "portrait_sal_happy", "portrait_sal_worried", "portrait_player", "portrait_brenda",
+                "portrait_vinnie", "portrait_sterling", "portrait_coyote",
+                "bobble_1", "bobble_1_b", "bobble_2", "bobble_2_b", "bobble_3", "bobble_3_b",
+                "prop_scissors", "prop_scissors_open", "prop_auto_scratcher", "prop_auto_scratcher_1", "prop_magnet", "prop_tip_jar",
+                "cardback", "cardmini_back", "fx_spark", "fx_coin_bit",
                 "coin_copper", "coin_silver", "coin_gold", "coin_platinum", "coin_diamond", "coin_laser"
             };
+            foreach (var style in new[] { "lime", "pink", "blue", "gold", "red", "purp", "teal", "orng", "paper", "ink" })
+            {
+                Assert.IsNotNull(Resources.Load<Texture2D>($"Art/ui_btn_{style}"), $"Missing button ui_btn_{style}");
+                Assert.IsNotNull(Resources.Load<Texture2D>($"Art/ui_btn_{style}_p"), $"Missing pressed button ui_btn_{style}_p");
+                Assert.IsNotNull(Resources.Load<Texture2D>($"Art/ui_row_{style}"), $"Missing row ui_row_{style}");
+            }
             foreach (var key in coreArt)
                 Assert.IsNotNull(Resources.Load<Texture2D>($"Art/{key}"), $"Missing art asset: Art/{key}");
 
             foreach (var card in cfg.cards)
+            {
                 Assert.IsNotNull(Resources.Load<Texture2D>($"Art/{card.artKey}"), $"Missing card art: Art/{card.artKey}");
+                Assert.IsNotNull(Resources.Load<Texture2D>($"Art/cardmini_{card.id}"), $"Missing mini card: cardmini_{card.id}");
+                Assert.IsTrue(UIStyleHelper.GetArtRect(card.artKey, "play").HasValue, $"Card {card.artKey} has no play rect in the manifest");
+                foreach (var sym in card.symbols)
+                    Assert.IsNotNull(Resources.Load<Texture2D>($"Art/sym_{sym.id}"), $"Missing symbol art: sym_{sym.id} (card {card.id})");
+            }
+            foreach (var st in cfg.stickers)
+                Assert.IsNotNull(Resources.Load<Texture2D>($"Art/{st.id}"), $"Missing sticker art: {st.id}");
+            foreach (var node in cfg.almanacNodes)
+                Assert.IsNotNull(Resources.Load<Texture2D>($"Art/alm_{node.id}"), $"Missing almanac art: alm_{node.id}");
+            foreach (var tier in cfg.coinTiers)
+                Assert.IsNotNull(Resources.Load<Texture2D>($"Art/{tier.spriteKey}"), $"Missing coin art: {tier.spriteKey}");
 
             string[] coreAudio = {
                 "bgm_station_chill", "bgm_highroller", "sfx_scratch_loop", "sfx_spot_pop",

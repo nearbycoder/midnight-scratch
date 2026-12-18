@@ -1,0 +1,746 @@
+{
+ "card_coyote_vault": {
+  "play": [
+   10,
+   85,
+   80,
+   30
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_crown_jewel": {
+  "play": [
+   11,
+   50,
+   78,
+   78
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_diesel_dash": {
+  "play": [
+   10,
+   76,
+   80,
+   52
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_golden_rig": {
+  "play": [
+   11,
+   56,
+   78,
+   78
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_highway_heist": {
+  "play": [
+   2,
+   82,
+   96,
+   50
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_lucky_penny": {
+  "play": [
+   10,
+   89,
+   80,
+   30
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_midnight_express": {
+  "play": [
+   11,
+   49,
+   78,
+   78
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_neon_arcade": {
+  "play": [
+   11,
+   41,
+   78,
+   78
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_roadside_diner": {
+  "play": [
+   10,
+   71,
+   80,
+   52
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_roller_grill": {
+  "play": [
+   10,
+   74,
+   80,
+   52
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_syndicate_black": {
+  "play": [
+   10,
+   88,
+   80,
+   30
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "card_tornado_alley": {
+  "play": [
+   2,
+   81,
+   96,
+   50
+  ],
+  "size": [
+   100,
+   140
+  ]
+ },
+ "ui_bar_blue": {
+  "border": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "size": [
+   8,
+   6
+  ]
+ },
+ "ui_bar_gold": {
+  "border": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "size": [
+   8,
+   6
+  ]
+ },
+ "ui_bar_lime": {
+  "border": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "size": [
+   8,
+   6
+  ]
+ },
+ "ui_bar_pink": {
+  "border": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "size": [
+   8,
+   6
+  ]
+ },
+ "ui_bar_red": {
+  "border": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "size": [
+   8,
+   6
+  ]
+ },
+ "ui_bar_teal": {
+  "border": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "size": [
+   8,
+   6
+  ]
+ },
+ "ui_btn_blue": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_blue_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_gold": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_gold_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_ink": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_ink_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_lime": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_lime_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_orng": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_orng_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_paper": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_paper_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_pink": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_pink_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_purp": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_purp_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_red": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_red_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_teal": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_teal_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_wood": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_btn_wood_p": {
+  "border": [
+   6,
+   7,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   18
+  ]
+ },
+ "ui_case": {
+  "border": [
+   10,
+   10,
+   10,
+   10
+  ],
+  "size": [
+   40,
+   40
+  ]
+ },
+ "ui_crate": {
+  "border": [
+   7,
+   7,
+   7,
+   7
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_inset": {
+  "border": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "size": [
+   12,
+   12
+  ]
+ },
+ "ui_inset_paper": {
+  "border": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "size": [
+   12,
+   12
+  ]
+ },
+ "ui_pager": {
+  "screen": [
+   30,
+   28,
+   200,
+   104
+  ],
+  "size": [
+   260,
+   180
+  ]
+ },
+ "ui_paper": {
+  "border": [
+   7,
+   7,
+   7,
+   7
+  ],
+  "size": [
+   24,
+   24
+  ]
+ },
+ "ui_paper_aged": {
+  "border": [
+   7,
+   7,
+   7,
+   7
+  ],
+  "size": [
+   24,
+   24
+  ]
+ },
+ "ui_row_blue": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_row_gold": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_row_ink": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_row_lime": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_row_orng": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_row_paper": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_row_pink": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_row_purp": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_row_red": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_row_teal": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   32,
+   24
+  ]
+ },
+ "ui_speech": {
+  "border": [
+   8,
+   8,
+   8,
+   8
+  ],
+  "size": [
+   28,
+   24
+  ]
+ },
+ "ui_spot": {
+  "border": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "size": [
+   12,
+   12
+  ]
+ },
+ "ui_spot_win": {
+  "border": [
+   3,
+   3,
+   3,
+   3
+  ],
+  "size": [
+   12,
+   12
+  ]
+ },
+ "ui_tab_off": {
+  "border": [
+   6,
+   1,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   14
+  ]
+ },
+ "ui_tab_on": {
+  "border": [
+   6,
+   1,
+   6,
+   6
+  ],
+  "size": [
+   20,
+   14
+  ]
+ }
+}

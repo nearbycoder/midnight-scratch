@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace MidnightScratch
 {
     /// <summary>
-    /// Diegetic "Sal's Pocket Pager" Custom Settings Menu:
+    /// Settings: a pinned paper sheet with binder tabs (Graphics / Audio / Controls / Game).
     ///   - GRAPHICS FIDELITY (Quality, Resolution, Fullscreen, VSync, FPS Cap, Particles, Neon Glow, Foil Shimmer, UI Scale)
     ///   - AUDIO (Master, Music, SFX, Dialogue Blips, Mute, Live Test Chime)
     ///   - CONTROLS (Live Device Detection + Full Xbox Controller Visual Reference Diagram + Touch/KB Reference + Rumble/Sensitivity)
@@ -34,6 +34,9 @@ namespace MidnightScratch
         private TextMeshProUGUI _sensVal, _rumbleVal;
         private TextMeshProUGUI _revealVal, _shakeVal, _dlgSpdVal, _hcVal, _cbVal;
 
+        const float SheetW = 400f, SheetH = 236f;
+        const float RowH = 18f;
+
         public void Build(
             Transform parent,
             SettingsManager settings,
@@ -50,295 +53,184 @@ namespace MidnightScratch
             _onReturnTitle = onReturnTitle;
             _onResetProgress = onResetProgress;
 
-            var dim = UIStyleHelper.CreatePanel("SettingsPagerModal", parent, new Color(0.01f, 0.03f, 0.04f, 0.86f));
+            var dim = UIStyleHelper.CreatePanel("SettingsModal", parent, Pal.A(Pal.Ink, 0.93f));
             UIStyleHelper.Stretch(dim.rectTransform);
+            dim.raycastTarget = true;
             _rootObj = dim.gameObject;
 
-            // Hand-Illustrated Sticker-Bombed Translucent Lime-Green Sal's Pocket Pager!
-            var pager = UIStyleHelper.CreateImage("PagerShellArt", dim.transform, "ui_pager_device", false, Color.white);
-            pager.rectTransform.anchorMin = new Vector2(0.05f, 0.04f);
-            pager.rectTransform.anchorMax = new Vector2(0.95f, 0.96f);
-            pager.rectTransform.offsetMin = Vector2.zero;
-            pager.rectTransform.offsetMax = Vector2.zero;
-
-            // Inner LCD display area aligned cleanly inside the pager's recessed screen!
-            var screen = UIStyleHelper.CreatePanel("PagerLCD", pager.transform, new Color(0.05f, 0.11f, 0.13f, 0.95f), UIStyleHelper.InkDark, 2f);
-            screen.rectTransform.anchorMin = new Vector2(0.125f, 0.155f);
-            screen.rectTransform.anchorMax = new Vector2(0.875f, 0.785f);
-            screen.rectTransform.offsetMin = Vector2.zero;
-            screen.rectTransform.offsetMax = Vector2.zero;
-
-            // Header
-            var hdr = UIStyleHelper.CreateText("Hdr", screen.transform, "SAL'S POCKET PAGER // CONFIG", 20, UIStyleHelper.NeonGreen, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, true, true);
-            hdr.rectTransform.anchorMin = new Vector2(0.03f, 0.90f);
-            hdr.rectTransform.anchorMax = new Vector2(0.84f, 0.98f);
-            hdr.rectTransform.offsetMin = Vector2.zero;
-            hdr.rectTransform.offsetMax = Vector2.zero;
-
-            var closeBtn = UIStyleHelper.CreateButton("CloseBtn", screen.transform, "DONE  [ESC / B]", new Color(0.75f, 0.20f, 0.28f), Color.white, 16, Close, UIStyleHelper.NeonGold);
-            var crt = closeBtn.GetComponent<RectTransform>();
-            crt.anchorMin = new Vector2(0.80f, 0.905f);
-            crt.anchorMax = new Vector2(0.98f, 0.975f);
-            crt.offsetMin = Vector2.zero;
-            crt.offsetMax = Vector2.zero;
-
-            // 4 Tab Buttons
-            var tabBar = UIStyleHelper.CreateRect("Tabs", screen.transform);
-            tabBar.anchorMin = new Vector2(0.03f, 0.81f);
-            tabBar.anchorMax = new Vector2(0.97f, 0.885f);
-            tabBar.offsetMin = Vector2.zero;
-            tabBar.offsetMax = Vector2.zero;
-            var hlg = tabBar.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hlg.spacing = 8;
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = true;
-
-            string[] tabNames = { "GRAPHICS FIDELITY", "AUDIO MIXER", "CONTROLS & XBOX", "GAMEPLAY & SAVE" };
+            // Binder tabs sit on top of a big pinned paper sheet.
+            string[] tabNames = { "Graphics", "Audio", "Controls", "Game" };
             _tabBtns = new Image[4];
             _tabPages = new GameObject[4];
+            float tx = 46;
             for (int i = 0; i < 4; i++)
             {
                 int idx = i;
-                var b = UIStyleHelper.CreateButton($"Tab_{i}", tabBar, tabNames[i], new Color(0.12f, 0.18f, 0.24f), Color.white, 13, () => SelectTab(idx), UIStyleHelper.InkDark);
-                _tabBtns[i] = b.GetComponent<Image>();
+                var tab = UIStyleHelper.CreateImage($"Tab_{i}", dim.transform, "ui_tab_off", false);
+                tab.type = Image.Type.Sliced;
+                UIStyleHelper.Place(tab.rectTransform, tx, 12, 66, 18, Anc.C);
+                var b = tab.gameObject.AddComponent<Button>();
+                b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() => { _audio?.PlaySfx("sfx_spot_pop", 0.6f); SelectTab(idx); });
+                var t = UIStyleHelper.CreateText("Lbl", tab.transform, tabNames[i], 40, Pal.Ink, TextAlignmentOptions.Center);
+                UIStyleHelper.Inset(t.rectTransform, 2, 1, 2, 3);
+                _tabBtns[i] = tab;
+                tx += 68;
             }
 
-            // Tab Content Container
-            var bodyArea = UIStyleHelper.CreateRect("TabBody", screen.transform);
-            bodyArea.anchorMin = new Vector2(0.03f, 0.03f);
-            bodyArea.anchorMax = new Vector2(0.97f, 0.79f);
-            bodyArea.offsetMin = Vector2.zero;
-            bodyArea.offsetMax = Vector2.zero;
+            var sheet = UIStyleHelper.Slice("Sheet", dim.transform, "ui_paper");
+            UIStyleHelper.Place(sheet.rectTransform, 40, 28, SheetW, SheetH, Anc.C);
+            var pinL = UIStyleHelper.Pix("PinL", sheet.transform, "ui_pin_red");
+            UIStyleHelper.PlaceIn(pinL.rectTransform, 8, 4, pinL.rectTransform.sizeDelta.x / 4, pinL.rectTransform.sizeDelta.y / 4);
+            var pinR = UIStyleHelper.Pix("PinR", sheet.transform, "ui_pin_teal");
+            UIStyleHelper.PlaceIn(pinR.rectTransform, SheetW - 16, 4, pinR.rectTransform.sizeDelta.x / 4, pinR.rectTransform.sizeDelta.y / 4);
 
-            _tabPages[0] = BuildGraphicsPage(bodyArea);
-            _tabPages[1] = BuildAudioPage(bodyArea);
-            _tabPages[2] = BuildControlsPage(bodyArea);
-            _tabPages[3] = BuildGameplayPage(bodyArea);
+            var closeBtn = UIStyleHelper.Btn("CloseBtn", dim.transform, "Done", "red", 40, Close);
+            UIStyleHelper.Place(closeBtn.GetComponent<RectTransform>(), 366, 10, 74, 20, Anc.C);
+            _closeLbl = closeBtn.GetComponentInChildren<TextMeshProUGUI>();
+
+            var body = UIStyleHelper.CreateRect("Body", sheet.transform);
+            UIStyleHelper.PlaceIn(body, 14, 12, SheetW - 28, SheetH - 22);
+
+            _tabPages[0] = BuildGraphicsPage(body);
+            _tabPages[1] = BuildAudioPage(body);
+            _tabPages[2] = BuildControlsPage(body);
+            _tabPages[3] = BuildGameplayPage(body);
 
             SelectTab(0);
             RefreshLabels();
             _rootObj.SetActive(false);
         }
 
-        private GameObject CreateVerticalPage(Transform parent, string name, out Transform content)
+        private TextMeshProUGUI _closeLbl;
+        private float _y;
+
+        private RectTransform NewPage(Transform parent, string name)
         {
             var rt = UIStyleHelper.CreateRect(name, parent);
             UIStyleHelper.Stretch(rt);
-            var vlg = rt.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.spacing = 10;
-            vlg.padding = new RectOffset(8, 8, 8, 8);
-            vlg.childControlWidth = true;
-            vlg.childControlHeight = true;
-            vlg.childForceExpandHeight = false;
-            content = rt;
-            return rt.gameObject;
+            _y = 0;
+            return rt;
         }
 
-        private void AddCycleRow(Transform parent, string title, out TextMeshProUGUI valLabel, Action onCycle)
+        private void RowRule(Transform page)
         {
-            var row = UIStyleHelper.CreatePanel($"Row_{title}", parent, new Color(0.10f, 0.14f, 0.20f, 0.94f), UIStyleHelper.NeonCyan * 0.3f, 1f);
-            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 52;
+            var rule = UIStyleHelper.CreatePanel("Rule", page, Pal.Paper1);
+            UIStyleHelper.PlaceIn(rule.rectTransform, 0, _y + RowH - 2, SheetW - 28, 1);
+            rule.raycastTarget = false;
+        }
 
-            var t = UIStyleHelper.CreateText("T", row.transform, title, 14, UIStyleHelper.CreamPaper, TextAlignmentOptions.MidlineLeft);
-            t.rectTransform.anchorMin = new Vector2(0.03f, 0.05f);
-            t.rectTransform.anchorMax = new Vector2(0.56f, 0.95f);
-            t.rectTransform.offsetMin = Vector2.zero;
-            t.rectTransform.offsetMax = Vector2.zero;
-
-            var btn = UIStyleHelper.CreateButton("CycleBtn", row.transform, "...", new Color(0.16f, 0.36f, 0.44f), UIStyleHelper.NeonGold, 13, () => {
+        private void AddCycleRow(Transform page, string title, out TextMeshProUGUI valLabel, Action onCycle)
+        {
+            UIStyleHelper.Label(page, title, 2, _y + 1, 220, 13, 40, Pal.Ink);
+            var btn = UIStyleHelper.Btn("Cycle", page, "...", "blue", 40, () => {
                 onCycle?.Invoke();
                 _settings.SaveAndApply();
                 _audio?.PlaySfx("sfx_spot_pop", 0.65f);
                 RefreshLabels();
-            }, UIStyleHelper.NeonCyan);
-            var brt = btn.GetComponent<RectTransform>();
-            brt.anchorMin = new Vector2(0.58f, 0.12f);
-            brt.anchorMax = new Vector2(0.97f, 0.88f);
-            brt.offsetMin = Vector2.zero;
-            brt.offsetMax = Vector2.zero;
+            });
+            UIStyleHelper.PlaceIn(btn.GetComponent<RectTransform>(), 236, _y, 136, 16);
             valLabel = btn.GetComponentInChildren<TextMeshProUGUI>();
+            RowRule(page);
+            _y += RowH;
         }
 
-        private void AddSliderRow(Transform parent, string title, float min, float max, float initial, out TextMeshProUGUI valLabel, Action<float> onChanged)
+        private void AddSliderRow(Transform page, string title, float min, float max, float initial, out TextMeshProUGUI valLabel, Action<float> onChanged)
         {
-            var row = UIStyleHelper.CreatePanel($"Slider_{title}", parent, new Color(0.10f, 0.14f, 0.20f, 0.94f), UIStyleHelper.NeonCyan * 0.3f, 1f);
-            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 52;
-
-            var t = UIStyleHelper.CreateText("T", row.transform, title, 14, UIStyleHelper.CreamPaper, TextAlignmentOptions.MidlineLeft);
-            t.rectTransform.anchorMin = new Vector2(0.03f, 0.05f);
-            t.rectTransform.anchorMax = new Vector2(0.46f, 0.95f);
-            t.rectTransform.offsetMin = Vector2.zero;
-            t.rectTransform.offsetMax = Vector2.zero;
-
-            var v = UIStyleHelper.CreateText("Val", row.transform, "", 17, UIStyleHelper.NeonGold, TextAlignmentOptions.MidlineRight);
-            v.rectTransform.anchorMin = new Vector2(0.84f, 0.05f);
-            v.rectTransform.anchorMax = new Vector2(0.97f, 0.95f);
-            v.rectTransform.offsetMin = Vector2.zero;
-            v.rectTransform.offsetMax = Vector2.zero;
-            valLabel = v;
-
-            var sl = UIStyleHelper.CreateSlider("Sl", row.transform, min, max, initial, x => {
+            UIStyleHelper.Label(page, title, 2, _y + 1, 220, 13, 40, Pal.Ink);
+            var sl = UIStyleHelper.CreateSlider("Slider", page, min, max, initial, x => {
                 onChanged?.Invoke(x);
                 _settings.SaveAndApply();
                 RefreshLabels();
             });
-            var srt = sl.GetComponent<RectTransform>();
-            srt.anchorMin = new Vector2(0.47f, 0.20f);
-            srt.anchorMax = new Vector2(0.83f, 0.80f);
-            srt.offsetMin = Vector2.zero;
-            srt.offsetMax = Vector2.zero;
+            UIStyleHelper.PlaceIn(sl.GetComponent<RectTransform>(), 236, _y + 2, 100, 12);
+            valLabel = UIStyleHelper.Label(page, "", 338, _y + 1, 34, 13, 40, Pal.Wood1, TextAlignmentOptions.MidlineRight);
+            RowRule(page);
+            _y += RowH;
         }
 
         private GameObject BuildGraphicsPage(Transform parent)
         {
-            var page = CreateVerticalPage(parent, "GraphicsPage", out Transform c);
-            AddCycleRow(c, "Graphics Quality Preset", out _qualVal, () => _settings.Data.qualityLevel = (_settings.Data.qualityLevel + 1) % 4);
-            AddCycleRow(c, "Display Resolution (Desktop)", out _resVal, () => _settings.Data.resolutionIndex = (_settings.Data.resolutionIndex + 1) % SettingsManager.PresetResolutions.Length);
-            AddCycleRow(c, "Display Mode", out _fsVal, () => _settings.Data.fullscreen = !_settings.Data.fullscreen);
+            var c = NewPage(parent, "GraphicsPage");
+            AddCycleRow(c, "Quality preset", out _qualVal, () => _settings.Data.qualityLevel = (_settings.Data.qualityLevel + 1) % 4);
+            AddCycleRow(c, "Resolution", out _resVal, () => _settings.Data.resolutionIndex = (_settings.Data.resolutionIndex + 1) % SettingsManager.PresetResolutions.Length);
+            AddCycleRow(c, "Display mode", out _fsVal, () => _settings.Data.fullscreen = !_settings.Data.fullscreen);
             AddCycleRow(c, "VSync", out _vsyncVal, () => _settings.Data.vsync = !_settings.Data.vsync);
-            AddCycleRow(c, "Target Frame Rate", out _fpsVal, () => _settings.Data.targetFpsIndex = (_settings.Data.targetFpsIndex + 1) % SettingsManager.FpsOptions.Length);
-            AddCycleRow(c, "Foil & Confetti Particle Density", out _partVal, () => _settings.Data.particleDensity = (_settings.Data.particleDensity + 1) % 4);
-            AddCycleRow(c, "Holographic Foil Shimmer", out _shimmerVal, () => _settings.Data.foilShimmer = !_settings.Data.foilShimmer);
-            AddSliderRow(c, "Neon Ambience Glow", 0f, 1f, _settings.Data.neonGlowIntensity, out _glowVal, v => _settings.Data.neonGlowIntensity = v);
-            AddSliderRow(c, "UI Scale", 0.85f, 1.15f, _settings.Data.uiScale, out _uiScaleVal, v => _settings.Data.uiScale = v);
-            return page;
+            AddCycleRow(c, "Frame rate cap", out _fpsVal, () => _settings.Data.targetFpsIndex = (_settings.Data.targetFpsIndex + 1) % SettingsManager.FpsOptions.Length);
+            AddCycleRow(c, "Confetti & foil flakes", out _partVal, () => _settings.Data.particleDensity = (_settings.Data.particleDensity + 1) % 4);
+            AddCycleRow(c, "Holo foil shimmer", out _shimmerVal, () => _settings.Data.foilShimmer = !_settings.Data.foilShimmer);
+            AddSliderRow(c, "Lamp glow", 0f, 1f, _settings.Data.neonGlowIntensity, out _glowVal, v => _settings.Data.neonGlowIntensity = v);
+            AddSliderRow(c, "UI scale", 0.85f, 1.15f, _settings.Data.uiScale, out _uiScaleVal, v => _settings.Data.uiScale = v);
+            return c.gameObject;
         }
 
         private GameObject BuildAudioPage(Transform parent)
         {
-            var page = CreateVerticalPage(parent, "AudioPage", out Transform c);
-            AddSliderRow(c, "Master Volume", 0f, 1f, _settings.Data.masterVolume, out _masterVal, v => _settings.Data.masterVolume = v);
-            AddSliderRow(c, "Midnight Soundtrack (Music)", 0f, 1f, _settings.Data.musicVolume, out _musicVal, v => _settings.Data.musicVolume = v);
-            AddSliderRow(c, "Foil Scratch & Cash SFX", 0f, 1f, _settings.Data.sfxVolume, out _sfxVal, v => _settings.Data.sfxVolume = v);
-            AddSliderRow(c, "Character Dialogue Blips", 0f, 1f, _settings.Data.dialogueVolume, out _voiceVal, v => _settings.Data.dialogueVolume = v);
-            AddCycleRow(c, "Mute All Audio", out _muteVal, () => _settings.Data.muteAll = !_settings.Data.muteAll);
+            var c = NewPage(parent, "AudioPage");
+            AddSliderRow(c, "Master volume", 0f, 1f, _settings.Data.masterVolume, out _masterVal, v => _settings.Data.masterVolume = v);
+            AddSliderRow(c, "Music", 0f, 1f, _settings.Data.musicVolume, out _musicVal, v => _settings.Data.musicVolume = v);
+            AddSliderRow(c, "Scratch & cash sounds", 0f, 1f, _settings.Data.sfxVolume, out _sfxVal, v => _settings.Data.sfxVolume = v);
+            AddSliderRow(c, "Dialogue blips", 0f, 1f, _settings.Data.dialogueVolume, out _voiceVal, v => _settings.Data.dialogueVolume = v);
+            AddCycleRow(c, "Mute everything", out _muteVal, () => _settings.Data.muteAll = !_settings.Data.muteAll);
 
-            var testBtn = UIStyleHelper.CreateButton("TestAudio", c, "♪ TEST AUDIO (BIG PRIZE CHIME + DOOR DING-DONG)", new Color(0.16f, 0.52f, 0.34f), Color.white, 19, () => {
-                _audio?.PlaySfx("sfx_big_prize", 0.9f);
-            }, UIStyleHelper.NeonGold);
-            testBtn.gameObject.AddComponent<LayoutElement>().preferredHeight = 56;
-            return page;
+            _y += 6;
+            var testBtn = UIStyleHelper.Btn("TestAudio", c, "Ring the prize bell", "gold", 40, () => _audio?.PlaySfx("sfx_big_prize", 0.9f));
+            UIStyleHelper.PlaceIn(testBtn.GetComponent<RectTransform>(), 236, _y, 136, 20);
+            var bell = UIStyleHelper.Pix("Bell", c, "sym_bell");
+            UIStyleHelper.PlaceIn(bell.rectTransform, 212, _y + 2, 16, 16);
+            return c.gameObject;
         }
 
         private GameObject BuildControlsPage(Transform parent)
         {
-            var page = UIStyleHelper.CreateRect("ControlsPage", parent);
-            UIStyleHelper.Stretch(page);
+            var c = NewPage(parent, "ControlsPage");
 
-            // Top Active Input Detection Banner
-            var badgeBg = UIStyleHelper.CreatePanel("ActiveDeviceBg", page, new Color(0.09f, 0.18f, 0.22f, 0.96f), UIStyleHelper.NeonGreen, 2f);
-            badgeBg.rectTransform.anchorMin = new Vector2(0.01f, 0.87f);
-            badgeBg.rectTransform.anchorMax = new Vector2(0.99f, 0.99f);
-            badgeBg.rectTransform.offsetMin = Vector2.zero;
-            badgeBg.rectTransform.offsetMax = Vector2.zero;
-            _activeDeviceBadge = UIStyleHelper.CreateText("DevTxt", badgeBg.transform, "ACTIVE INPUT: KEYBOARD & MOUSE  (HOT-SWAP XBOX GAMEPAD OR TOUCH ANYTIME!)", 17, UIStyleHelper.NeonGreen);
-            UIStyleHelper.Stretch(_activeDeviceBadge.rectTransform, 10, 2, 10, 2);
+            var badge = UIStyleHelper.Slice("DeviceBadge", c, "ui_btn_ink");
+            UIStyleHelper.PlaceIn(badge.rectTransform, 0, 0, SheetW - 28, 16);
+            _activeDeviceBadge = UIStyleHelper.Label(badge.transform, "", 6, 2, SheetW - 40, 11, 40, Pal.Lime2, TextAlignmentOptions.Center);
 
-            // Left Half: Xbox Controller Visual Reference Diagram!
-            var xboxBox = UIStyleHelper.CreatePanel("XboxDiagramBox", page, new Color(0.06f, 0.08f, 0.12f, 0.98f), UIStyleHelper.NeonCyan, 2f);
-            xboxBox.rectTransform.anchorMin = new Vector2(0.01f, 0.22f);
-            xboxBox.rectTransform.anchorMax = new Vector2(0.62f, 0.85f);
-            xboxBox.rectTransform.offsetMin = Vector2.zero;
-            xboxBox.rectTransform.offsetMax = Vector2.zero;
+            var pad = UIStyleHelper.Pix("Gamepad", c, "ui_gamepad");
+            UIStyleHelper.PlaceIn(pad.rectTransform, 0, 20, 160, 100);
 
-            var xboxArt = UIStyleHelper.CreateRect("XboxArt", xboxBox.transform);
-            xboxArt.anchorMin = new Vector2(0.08f, 0.16f);
-            xboxArt.anchorMax = new Vector2(0.92f, 0.84f);
-            xboxArt.offsetMin = Vector2.zero;
-            xboxArt.offsetMax = Vector2.zero;
-            var img = xboxArt.gameObject.AddComponent<Image>();
-            img.sprite = UIStyleHelper.LoadArt("ui_xbox_controller");
-            img.preserveAspect = true;
+            string g = "#" + ColorUtility.ToHtmlStringRGB(Pal.Gold1);
+            string pk = "#" + ColorUtility.ToHtmlStringRGB(Pal.Pink1);
+            string tl = "#" + ColorUtility.ToHtmlStringRGB(Pal.Teal1);
+            TextMeshProUGUI Legend(string txt, float x, float y, float w, float h)
+            {
+                var t = UIStyleHelper.Label(c, txt, x, y, w, h, 40, Pal.Ink2, TextAlignmentOptions.TopLeft);
+                t.lineSpacing = -14;
+                return t;
+            }
+            Legend($"<color={tl}>Sticks</color> walk, aim\n<color={g}>A / RT</color> scratch\n<color={g}>X</color> buy  <color={g}>Y</color> magnet\n<color={pk}>LB RB</color> switch view\n<color={pk}>View</color> almanac", 4, 122, 176, 52);
+            Legend($"<color={g}>Mouse & keyboard</color>\nDrag  scratch the foil\nA / D  walk\nE / Space  interact\nTab  station / counter\nR  buy   Q  magnet\nB  almanac   Esc  menu", 188, 22, 184, 72);
+            Legend($"<color={tl}>Touch</color>\nDrag a finger to scratch\nTap props to poke them", 188, 100, 184, 32);
 
-            var xHdr = UIStyleHelper.CreateText("XHdr", xboxBox.transform, "XBOX CONTROLLER LAYOUT", 18, UIStyleHelper.NeonGold);
-            xHdr.rectTransform.anchorMin = new Vector2(0.02f, 0.86f);
-            xHdr.rectTransform.anchorMax = new Vector2(0.98f, 0.98f);
-            xHdr.rectTransform.offsetMin = Vector2.zero;
-            xHdr.rectTransform.offsetMax = Vector2.zero;
-
-            // Clean Xbox Callout Legend inside bottom of diagram box
-            var xLeg = UIStyleHelper.CreateText("XLeg", xboxBox.transform,
-                "<color=#38E8FA>LS/RS:</color> WALK & AIM  <color=#53FF9A>RT/A:</color> SCRATCH  <color=#FFD133>X:</color> BUY  <color=#FF4FD8>Y:</color> MAGNET\n" +
-                "<color=#38E8FA>LB/RB:</color> SWITCH VIEW  <color=#FFD133>VIEW:</color> ALMANAC  <color=#FF4FD8>MENU:</color> PAGER",
-                11, Color.white);
-            xLeg.rectTransform.anchorMin = new Vector2(0.02f, 0.02f);
-            xLeg.rectTransform.anchorMax = new Vector2(0.98f, 0.20f);
-            xLeg.rectTransform.offsetMin = Vector2.zero;
-            xLeg.rectTransform.offsetMax = Vector2.zero;
-
-            // Right Half: Keyboard/Mouse + Touch Reference
-            var kbBox = UIStyleHelper.CreatePanel("KbTouchBox", page, new Color(0.08f, 0.11f, 0.16f, 0.96f), UIStyleHelper.NeonPink * 0.7f, 2f);
-            kbBox.rectTransform.anchorMin = new Vector2(0.64f, 0.22f);
-            kbBox.rectTransform.anchorMax = new Vector2(0.99f, 0.85f);
-            kbBox.rectTransform.offsetMin = Vector2.zero;
-            kbBox.rectTransform.offsetMax = Vector2.zero;
-
-            var kbTxt = UIStyleHelper.CreateText("KbTxt", kbBox.transform,
-                "<color=#FFD133>MOUSE & KEYBOARD</color>\n" +
-                "- DRAG CLICK: SCRATCH FOIL\n" +
-                "- A / D: WALK GAS STATION\n" +
-                "- E / SPACE: INTERACT\n" +
-                "- TAB: FLOOR / COUNTER\n" +
-                "- R: BUY CARD  |  Q: MAGNET\n" +
-                "- B: ALMANAC  |  ESC: PAGER\n\n" +
-                "<color=#38E8FA>TOUCH (ANDROID / iOS)</color>\n" +
-                "- DRAG FINGER: SCRATCH FOIL\n" +
-                "- TAP PROPS: COYOTE & TIP JAR",
-                11, UIStyleHelper.CreamPaper, TextAlignmentOptions.TopLeft, FontStyles.Normal);
-            UIStyleHelper.Stretch(kbTxt.rectTransform, 14, 10, 14, 10);
-
-            // Bottom Control Tuning Rows
-            var bot = UIStyleHelper.CreateRect("CtrlTuners", page);
-            bot.anchorMin = new Vector2(0.01f, 0.01f);
-            bot.anchorMax = new Vector2(0.99f, 0.20f);
-            bot.offsetMin = Vector2.zero;
-            bot.offsetMax = Vector2.zero;
-            var vlg = bot.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.spacing = 6;
-            vlg.childControlWidth = true;
-            vlg.childControlHeight = true;
-            vlg.childForceExpandHeight = true;
-
-            AddSliderRow(bot, "Gamepad Stick Cursor Sensitivity", 0.5f, 2.0f, _settings.Data.cursorSensitivity, out _sensVal, v => _settings.Data.cursorSensitivity = v);
-            AddCycleRow(bot, "Xbox Gamepad Haptic Rumble", out _rumbleVal, () => _settings.Data.gamepadRumble = !_settings.Data.gamepadRumble);
-
-            return page.gameObject;
+            _y = 178;
+            AddSliderRow(c, "Stick cursor speed", 0.5f, 2.0f, _settings.Data.cursorSensitivity, out _sensVal, v => _settings.Data.cursorSensitivity = v);
+            AddCycleRow(c, "Rumble", out _rumbleVal, () => _settings.Data.gamepadRumble = !_settings.Data.gamepadRumble);
+            return c.gameObject;
         }
 
         private GameObject BuildGameplayPage(Transform parent)
         {
-            var page = CreateVerticalPage(parent, "GameplayPage", out Transform c);
-            AddSliderRow(c, "Auto-Reveal Foil Snap Threshold", 0.50f, 0.85f, _settings.Data.autoRevealThreshold, out _revealVal, v => _settings.Data.autoRevealThreshold = v);
-            AddSliderRow(c, "Prize Screen Shake Intensity", 0f, 1f, _settings.Data.screenShake, out _shakeVal, v => _settings.Data.screenShake = v);
-            AddSliderRow(c, "Dialogue Typewriter Speed", 0.5f, 2.0f, _settings.Data.dialogueSpeed, out _dlgSpdVal, v => _settings.Data.dialogueSpeed = v);
-            AddCycleRow(c, "High-Contrast Cash Numbers", out _hcVal, () => _settings.Data.highContrastNumbers = !_settings.Data.highContrastNumbers);
-            AddCycleRow(c, "Colorblind Symbol Tags ([JP], [-])", out _cbVal, () => _settings.Data.colorblindTags = !_settings.Data.colorblindTags);
+            var c = NewPage(parent, "GameplayPage");
+            AddSliderRow(c, "Auto-reveal at", 0.50f, 0.85f, _settings.Data.autoRevealThreshold, out _revealVal, v => _settings.Data.autoRevealThreshold = v);
+            AddSliderRow(c, "Screen shake", 0f, 1f, _settings.Data.screenShake, out _shakeVal, v => _settings.Data.screenShake = v);
+            AddSliderRow(c, "Dialogue speed", 0.5f, 2.0f, _settings.Data.dialogueSpeed, out _dlgSpdVal, v => _settings.Data.dialogueSpeed = v);
+            AddCycleRow(c, "High-contrast cash", out _hcVal, () => _settings.Data.highContrastNumbers = !_settings.Data.highContrastNumbers);
+            AddCycleRow(c, "Colorblind symbol tags", out _cbVal, () => _settings.Data.colorblindTags = !_settings.Data.colorblindTags);
 
-            var actionRow = UIStyleHelper.CreateRect("SaveActions", c);
-            actionRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 56;
-            var hlg = actionRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hlg.spacing = 12;
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = true;
-
-            UIStyleHelper.CreateButton("SaveBtn", actionRow, "SAVE GAME NOW", new Color(0.14f, 0.56f, 0.34f), Color.white, 17, () => {
+            _y += 10;
+            var save = UIStyleHelper.Btn("SaveBtn", c, "Save now", "lime", 40, () => {
                 _onSaveNow?.Invoke();
                 _audio?.PlaySfx("sfx_upgrade", 0.85f);
-            }, UIStyleHelper.NeonGreen);
-
-            UIStyleHelper.CreateButton("TitleBtn", actionRow, "TITLE SCREEN", new Color(0.20f, 0.32f, 0.48f), Color.white, 17, () => {
-                Close();
-                _onReturnTitle?.Invoke();
-            }, UIStyleHelper.NeonCyan);
-
-            UIStyleHelper.CreateButton("ResetBtn", actionRow, "RESET SAVE PROGRESS", new Color(0.66f, 0.14f, 0.20f), Color.white, 16, () => {
-                Close();
-                _onResetProgress?.Invoke();
-            }, UIStyleHelper.DangerRed);
-
-            return page;
+            });
+            UIStyleHelper.PlaceIn(save.GetComponent<RectTransform>(), 0, _y, 118, 20);
+            var title = UIStyleHelper.Btn("TitleBtn", c, "Title screen", "blue", 40, () => { Close(); _onReturnTitle?.Invoke(); });
+            UIStyleHelper.PlaceIn(title.GetComponent<RectTransform>(), 127, _y, 118, 20);
+            var reset = UIStyleHelper.Btn("ResetBtn", c, "Reset save", "red", 40, () => { Close(); _onResetProgress?.Invoke(); });
+            UIStyleHelper.PlaceIn(reset.GetComponent<RectTransform>(), 254, _y, 118, 20);
+            return c.gameObject;
         }
 
         public void SelectTab(int idx)
@@ -346,7 +238,7 @@ namespace MidnightScratch
             for (int i = 0; i < _tabPages.Length; i++)
             {
                 _tabPages[i].SetActive(i == idx);
-                _tabBtns[i].color = i == idx ? new Color(0.14f, 0.52f, 0.36f) : new Color(0.12f, 0.16f, 0.22f);
+                _tabBtns[i].sprite = UIStyleHelper.LoadArt(i == idx ? "ui_tab_on" : "ui_tab_off");
             }
             RefreshLabels();
         }
@@ -367,18 +259,18 @@ namespace MidnightScratch
             if (_settings == null) return;
             var d = _settings.Data;
 
-            string[] qNames = { "LOW (Battery)", "MEDIUM", "HIGH", "ULTRA (Neon Max)" };
-            string[] pNames = { "LOW (35%)", "MEDIUM (70%)", "HIGH (100%)", "INSANE (165%)" };
+            string[] qNames = { "Low", "Medium", "High", "Ultra" };
+            string[] pNames = { "A few", "Some", "Lots", "Way too many" };
             int fps = SettingsManager.FpsOptions[Mathf.Clamp(d.targetFpsIndex, 0, SettingsManager.FpsOptions.Length - 1)];
             var res = SettingsManager.PresetResolutions[Mathf.Clamp(d.resolutionIndex, 0, SettingsManager.PresetResolutions.Length - 1)];
 
             if (_qualVal != null) _qualVal.text = qNames[Mathf.Clamp(d.qualityLevel, 0, 3)];
             if (_resVal != null) _resVal.text = $"{res.x} x {res.y}";
-            if (_fsVal != null) _fsVal.text = d.fullscreen ? "FULLSCREEN" : "WINDOWED";
-            if (_vsyncVal != null) _vsyncVal.text = d.vsync ? "ON" : "OFF";
-            if (_fpsVal != null) _fpsVal.text = fps < 0 ? "UNLIMITED" : $"{fps} FPS";
+            if (_fsVal != null) _fsVal.text = d.fullscreen ? "Fullscreen" : "Windowed";
+            if (_vsyncVal != null) _vsyncVal.text = d.vsync ? "On" : "Off";
+            if (_fpsVal != null) _fpsVal.text = fps < 0 ? "Unlimited" : $"{fps} fps";
             if (_partVal != null) _partVal.text = pNames[Mathf.Clamp(d.particleDensity, 0, 3)];
-            if (_shimmerVal != null) _shimmerVal.text = d.foilShimmer ? "ON (RAINBOW HOLO)" : "OFF";
+            if (_shimmerVal != null) _shimmerVal.text = d.foilShimmer ? "On" : "Off";
             if (_glowVal != null) _glowVal.text = $"{d.neonGlowIntensity * 100:0}%";
             if (_uiScaleVal != null) _uiScaleVal.text = $"{d.uiScale * 100:0}%";
 
@@ -386,27 +278,28 @@ namespace MidnightScratch
             if (_musicVal != null) _musicVal.text = $"{d.musicVolume * 100:0}%";
             if (_sfxVal != null) _sfxVal.text = $"{d.sfxVolume * 100:0}%";
             if (_voiceVal != null) _voiceVal.text = $"{d.dialogueVolume * 100:0}%";
-            if (_muteVal != null) _muteVal.text = d.muteAll ? "MUTED" : "ACTIVE";
+            if (_muteVal != null) _muteVal.text = d.muteAll ? "Muted" : "Off";
 
             if (_sensVal != null) _sensVal.text = $"{d.cursorSensitivity:0.0}x";
-            if (_rumbleVal != null) _rumbleVal.text = d.gamepadRumble ? "ON" : "OFF";
+            if (_rumbleVal != null) _rumbleVal.text = d.gamepadRumble ? "On" : "Off";
 
             if (_revealVal != null) _revealVal.text = $"{d.autoRevealThreshold * 100:0}%";
             if (_shakeVal != null) _shakeVal.text = $"{d.screenShake * 100:0}%";
             if (_dlgSpdVal != null) _dlgSpdVal.text = $"{d.dialogueSpeed:0.0}x";
-            if (_hcVal != null) _hcVal.text = d.highContrastNumbers ? "ON" : "OFF";
-            if (_cbVal != null) _cbVal.text = d.colorblindTags ? "ON" : "OFF";
+            if (_hcVal != null) _hcVal.text = d.highContrastNumbers ? "On" : "Off";
+            if (_cbVal != null) _cbVal.text = d.colorblindTags ? "On" : "Off";
 
             if (_activeDeviceBadge != null && _input != null)
             {
-                string dev = _input.ActiveMode switch
+                _activeDeviceBadge.text = _input.ActiveMode switch
                 {
-                    InputDeviceMode.XboxGamepad => "XBOX GAMEPAD DETECTED",
-                    InputDeviceMode.Touch => "TOUCHSCREEN CONTROLS ACTIVE",
-                    _ => "MOUSE & KEYBOARD ACTIVE"
+                    InputDeviceMode.XboxGamepad => "Gamepad connected - plug in, play, swap anytime",
+                    InputDeviceMode.Touch => "Touch controls active",
+                    _ => "Mouse & keyboard active - grab a gamepad anytime"
                 };
-                _activeDeviceBadge.text = $"● {dev}  —  SEAMLESS HOT-SWAP SUPPORTED";
             }
+            if (_closeLbl != null && _input != null)
+                _closeLbl.text = _input.GetPromptLabel("Done", "Done (B)", "Done");
         }
     }
 }

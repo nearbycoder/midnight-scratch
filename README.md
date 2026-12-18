@@ -43,9 +43,8 @@ Grab prebuilt binaries from [**GitHub Releases**](https://github.com/nearbycoder
 
 - `MidnightScratch/` — Complete Unity 7 (`7000.0.0b2`) project, C# scripts, scenes, tests, and original art/audio assets
 - `tools/` — Reproducible asset & verification pipeline:
-  - `blender_assets.py` — Blender 5.3 headless 3D-to-2D prop renderer
-  - `style_sprites_retro.py` — Retro die-cut sticker & pixel-craft sprite pipeline
+  - `pixel/` — hand-authored pixel-art pipeline: `pixlib.py` (palette + drawing kit), `packs/*.py` (one generator per asset family), `build_all.py` (rebuild every asset + manifest), `STYLE.md` (art bible)
   - `generate_audio.py` — Procedural synth soundtrack & SFX synthesizer
   - `generate_and_simulate_config.py` — Master balance generator & 25-run fast-forward economy simulator
-  - `build_trailer.py` — 44-second gameplay trailer renderer
-- `docs/` — GitHub Pages flashy marketing site + interactive HTML5 scratcher demo + gameplay trailer
+  - `build_trailer.py` — 48-second pixel-art gameplay trailer renderer
+- `docs/` — GitHub Pages pixel-art marketing site + playable Lucky Penny scratcher + gameplay trailer

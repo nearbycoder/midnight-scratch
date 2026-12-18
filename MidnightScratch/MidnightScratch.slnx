@@ -2,15 +2,16 @@
   <Configurations>
     <BuildType Name="Analysis" />
     <BuildType Name="Debug" />
-    <BuildType Name="iOS+Analysis" />
-    <BuildType Name="iOS+Checked" />
-    <BuildType Name="iOS+Debug" />
-    <BuildType Name="iOS+Instrumented" />
-    <BuildType Name="iOS+Release" />
-    <BuildType Name="iOS+Tests" />
     <BuildType Name="Release" />
+    <BuildType Name="StandaloneOSX+Analysis" />
+    <BuildType Name="StandaloneOSX+Checked" />
+    <BuildType Name="StandaloneOSX+Debug" />
+    <BuildType Name="StandaloneOSX+Instrumented" />
+    <BuildType Name="StandaloneOSX+Release" />
+    <BuildType Name="StandaloneOSX+Tests" />
   </Configurations>
   <Folder Name="/Packages/" />
+  <Project Path="Assets/Assembly-CSharp-Editor.gen.csproj" />
   <Project Path="Assets/Assembly-CSharp.gen.csproj" />
   <Project Path="Main.EntryPoint.csproj" />
 </Solution>

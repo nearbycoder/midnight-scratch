@@ -62,6 +62,10 @@ namespace MidnightScratch
             public float life;
             public float maxLife;
             public bool gravity;
+            public bool pixelSnap;
+            public bool flip;
+            public Vector2 pos;
+            public bool posInit;
         }
         private readonly List<FloatingFx> _activeFx = new List<FloatingFx>();
 
@@ -73,6 +77,10 @@ namespace MidnightScratch
         private GameObject _titlePanel;
         private RectTransform _titleLogoRt;
         private Button _continueBtn;
+
+        private Image _starburstImg;
+        private Vector2 _titleLogoBase;
+        private float _burstFlipTimer;
 
         private GameObject _victoryPanel;
         private TextMeshProUGUI _victoryStatsText;
@@ -107,29 +115,33 @@ namespace MidnightScratch
 
         private void BuildBarkBubble()
         {
-            var bg = UIStyleHelper.CreateImage("BarkBubble", _root, "ui_speech_bubble", false, Color.white);
-            _barkRoot = bg.rectTransform;
-            _barkRoot.anchorMin = new Vector2(0.22f, 0.835f);
-            _barkRoot.anchorMax = new Vector2(0.73f, 0.925f);
-            _barkRoot.offsetMin = Vector2.zero;
-            _barkRoot.offsetMax = Vector2.zero;
+            // Teal speech strip across the top-left, fully covering the quest note while it's up (it's brief),
+            // with the speaker's head framed in a little window on the left.
+            var root = UIStyleHelper.CreateRect("Bark", _root);
+            UIStyleHelper.Place(root, 4, 2, 336, 30, Anc.TL);
+            _barkRoot = root;
 
-            var pRt = UIStyleHelper.CreateRect("Portrait", _barkRoot);
-            pRt.anchorMin = new Vector2(0.055f, 0.14f);
-            pRt.anchorMax = new Vector2(0.145f, 0.86f);
-            pRt.offsetMin = Vector2.zero;
-            pRt.offsetMax = Vector2.zero;
-            _barkPortrait = pRt.gameObject.AddComponent<Image>();
-            _barkPortrait.preserveAspect = true;
+            var backing = UIStyleHelper.CreatePanel("Backing", root, Pal.Ink);
+            UIStyleHelper.PlaceIn(backing.rectTransform, 2, 1, 334, 28);
+            backing.raycastTarget = false;
+            var frame = UIStyleHelper.Slice("PortraitFrame", root, "ui_paper");
+            UIStyleHelper.PlaceIn(frame.rectTransform, 0, 0, 34, 30);
+            var window = UIStyleHelper.CreateRect("Window", frame.transform);
+            UIStyleHelper.PlaceIn(window, 3, 3, 28, 24);
+            window.gameObject.AddComponent<RectMask2D>();
+            _barkPortrait = UIStyleHelper.CreateImage("Portrait", window, "portrait_sal", true);
+            UIStyleHelper.PlaceIn(_barkPortrait.rectTransform, -10, -6, 48, 48);
+            _barkPortrait.raycastTarget = false;
 
-            _barkText = UIStyleHelper.CreateText("BarkText", _barkRoot, "", 14, UIStyleHelper.CreamPaper, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, true, true);
-            _barkText.enableAutoSizing = true;
-            _barkText.fontSizeMin = 11;
-            _barkText.fontSizeMax = 16;
-            _barkText.rectTransform.anchorMin = new Vector2(0.16f, 0.14f);
-            _barkText.rectTransform.anchorMax = new Vector2(0.95f, 0.86f);
-            _barkText.rectTransform.offsetMin = Vector2.zero;
-            _barkText.rectTransform.offsetMax = Vector2.zero;
+            var box = UIStyleHelper.Slice("Box", root, "ui_speech");
+            UIStyleHelper.PlaceIn(box.rectTransform, 38, 0, 298, 30);
+            var tail = UIStyleHelper.Pix("Tail", root, "ui_speech_tail");
+            UIStyleHelper.PlaceIn(tail.rectTransform, 33, 12, 6, 5);
+
+            _barkText = UIStyleHelper.CreateText("BarkText", box.transform, "", 40, Pal.White, TextAlignmentOptions.MidlineLeft);
+            UIStyleHelper.Inset(_barkText.rectTransform, 6, 3, 6, 4);
+            UIStyleHelper.AutoSize(_barkText, 20, 40);
+            UIStyleHelper.SetTextFx(_barkText, UIStyleHelper.TxtFx.Shadow);
 
             _barkRoot.gameObject.SetActive(false);
         }
@@ -137,159 +149,98 @@ namespace MidnightScratch
         private void BuildPrizeSplash()
         {
             _bannerRoot = UIStyleHelper.CreateRect("PrizeSplashRoot", _root);
-            _bannerRoot.anchorMin = new Vector2(0.15f, 0.22f);
-            _bannerRoot.anchorMax = new Vector2(0.85f, 0.82f);
-            _bannerRoot.offsetMin = Vector2.zero;
-            _bannerRoot.offsetMax = Vector2.zero;
+            UIStyleHelper.Place(_bannerRoot, 90, 30, 300, 210, Anc.C);
 
-            // Spinning jagged neon comic starburst behind text!
-            var sbImg = UIStyleHelper.CreateImage("ComicStarburst", _bannerRoot, "ui_starburst_win", true, Color.white);
+            var sbImg = UIStyleHelper.Pix("Starburst", _bannerRoot, "ui_starburst");
             _starburstRt = sbImg.rectTransform;
-            UIStyleHelper.Stretch(_starburstRt);
-            sbImg.raycastTarget = false;
+            UIStyleHelper.PlaceIn(_starburstRt, 50, 0, 200, 200);
+            _starburstImg = sbImg;
 
-            // 3D-extruded pixel BIG PRIZE / MEGA PRIZE graphic!
-            _prizeArtImg = UIStyleHelper.CreateImage("Prize3DText", _bannerRoot, "ui_big_prize_text", true, Color.white);
-            _prizeArtImg.rectTransform.anchorMin = new Vector2(0.08f, 0.30f);
-            _prizeArtImg.rectTransform.anchorMax = new Vector2(0.92f, 0.86f);
-            _prizeArtImg.rectTransform.offsetMin = Vector2.zero;
-            _prizeArtImg.rectTransform.offsetMax = Vector2.zero;
-            _prizeArtImg.raycastTarget = false;
+            _prizeArtImg = UIStyleHelper.Pix("PrizeText", _bannerRoot, "ui_big_prize_text");
+            UIStyleHelper.PlaceIn(_prizeArtImg.rectTransform, 50, 60, 200, 80);
 
-            // Custom title fallback for Act Unlocks / Holo Stickers
-            _bannerCustomTitle = UIStyleHelper.CreateText("CustomBannerTitle", _bannerRoot, "", 48, UIStyleHelper.NeonGold, TextAlignmentOptions.Center, FontStyles.Normal, true, true);
-            _bannerCustomTitle.rectTransform.anchorMin = new Vector2(0.08f, 0.42f);
-            _bannerCustomTitle.rectTransform.anchorMax = new Vector2(0.92f, 0.78f);
-            _bannerCustomTitle.rectTransform.offsetMin = Vector2.zero;
-            _bannerCustomTitle.rectTransform.offsetMax = Vector2.zero;
-            var ol = _bannerCustomTitle.gameObject.AddComponent<Outline>();
-            ol.effectColor = UIStyleHelper.InkDark;
-            ol.effectDistance = new Vector2(4, -4);
+            _bannerCustomTitle = UIStyleHelper.CreateText("CustomTitle", _bannerRoot, "", 60, Pal.Gold2, TextAlignmentOptions.Center);
+            UIStyleHelper.PlaceIn(_bannerCustomTitle.rectTransform, 0, 70, 300, 40);
+            _bannerCustomTitle.textWrappingMode = TextWrappingModes.NoWrap;
+            UIStyleHelper.AutoSize(_bannerCustomTitle, 30, 60);
+            UIStyleHelper.SetTextFx(_bannerCustomTitle, UIStyleHelper.TxtFx.Outline);
 
-            // Subtitle ribbon pill
-            var subPill = UIStyleHelper.CreatePanel("SubPill", _bannerRoot, new Color(0.08f, 0.05f, 0.14f, 0.94f), UIStyleHelper.NeonGold, 3f);
-            subPill.rectTransform.anchorMin = new Vector2(0.18f, 0.14f);
-            subPill.rectTransform.anchorMax = new Vector2(0.82f, 0.29f);
-            subPill.rectTransform.offsetMin = Vector2.zero;
-            subPill.rectTransform.offsetMax = Vector2.zero;
-
-            _bannerSub = UIStyleHelper.CreateText("BannerSub", subPill.transform, "+$12,500", 24, Color.white, TextAlignmentOptions.Center, FontStyles.Normal, true, true);
-            _bannerSub.enableAutoSizing = true;
-            _bannerSub.fontSizeMin = 14;
-            _bannerSub.fontSizeMax = 26;
-            UIStyleHelper.Stretch(_bannerSub.rectTransform, 10, 4, 10, 4);
+            var plate = UIStyleHelper.Slice("SubPlate", _bannerRoot, "ui_btn_ink");
+            UIStyleHelper.PlaceIn(plate.rectTransform, 20, 156, 260, 24);
+            _bannerSub = UIStyleHelper.CreateText("BannerSub", plate.transform, "+$12,500", 40, Pal.White);
+            UIStyleHelper.Inset(_bannerSub.rectTransform, 4, 1, 4, 4);
+            UIStyleHelper.AutoSize(_bannerSub, 20, 40);
+            _bannerSub.textWrappingMode = TextWrappingModes.NoWrap;
+            UIStyleHelper.SetTextFx(_bannerSub, UIStyleHelper.TxtFx.Shadow);
 
             _bannerRoot.gameObject.SetActive(false);
         }
 
         private void BuildDialogueBox()
         {
-            var dim = UIStyleHelper.CreatePanel("DialogueDim", _root, new Color(0f, 0f, 0f, 0.38f));
+            var dim = UIStyleHelper.CreatePanel("DialogueDim", _root, Pal.A(Pal.Ink, 0.45f));
             UIStyleHelper.Stretch(dim.rectTransform);
             _dialoguePanel = dim.gameObject;
+            dim.gameObject.AddComponent<Button>().onClick.AddListener(AdvanceDialogue);
 
-            var btn = dim.gameObject.AddComponent<Button>();
-            btn.onClick.AddListener(AdvanceDialogue);
+            var box = UIStyleHelper.Slice("DialogueBox", dim.transform, "ui_speech");
+            UIStyleHelper.Place(box.rectTransform, 28, 194, 424, 70, Anc.BC);
 
-            // Chunky emerald pixel-craft dialogue box (like the video's iconic green speech box!)
-            var outer = UIStyleHelper.CreatePanel("DlgOuter", dim.transform, UIStyleHelper.InkDark);
-            outer.rectTransform.anchorMin = new Vector2(0.09f, 0.035f);
-            outer.rectTransform.anchorMax = new Vector2(0.91f, 0.305f);
-            outer.rectTransform.offsetMin = Vector2.zero;
-            outer.rectTransform.offsetMax = Vector2.zero;
+            // Portrait on a little paper polaroid
+            var frame = UIStyleHelper.Slice("PortraitFrame", box.transform, "ui_paper");
+            UIStyleHelper.PlaceIn(frame.rectTransform, -6, -14, 60, 60);
+            _portraitImg = UIStyleHelper.CreateImage("Portrait", frame.transform, "portrait_sal", true);
+            UIStyleHelper.PlaceIn(_portraitImg.rectTransform, 6, 5, 48, 48);
+            _portraitImg.raycastTarget = false;
 
-            var box = UIStyleHelper.CreatePanel("DialogueBox", outer.transform, new Color(0.07f, 0.36f, 0.25f, 0.98f), UIStyleHelper.NeonGreen, 3.5f);
-            UIStyleHelper.Stretch(box.rectTransform, 6, 6, 6, 6);
+            _speakerText = UIStyleHelper.Label(box.transform, "Sal", 62, 4, 200, 14, 40, Pal.Gold2, TextAlignmentOptions.MidlineLeft, UIStyleHelper.TxtFx.Shadow);
 
-            // Portrait with chunky white die-cut sticker frame!
-            var pFrame = UIStyleHelper.CreatePanel("PortraitSticker", box.transform, new Color(0.97f, 0.96f, 0.92f), UIStyleHelper.InkDark, 4f);
-            pFrame.rectTransform.anchorMin = new Vector2(0.02f, 0.10f);
-            pFrame.rectTransform.anchorMax = new Vector2(0.18f, 0.92f);
-            pFrame.rectTransform.offsetMin = Vector2.zero;
-            pFrame.rectTransform.offsetMax = Vector2.zero;
-            pFrame.rectTransform.localRotation = Quaternion.Euler(0, 0, -2.5f);
+            _bodyText = UIStyleHelper.CreateText("Body", box.transform, "", 30, Pal.White, TextAlignmentOptions.TopLeft);
+            UIStyleHelper.PlaceIn(_bodyText.rectTransform, 62, 19, 352, 40);
+            _bodyText.lineSpacing = -10f;
+            UIStyleHelper.AutoSize(_bodyText, 20, 30);
+            UIStyleHelper.SetTextFx(_bodyText, UIStyleHelper.TxtFx.Shadow);
 
-            var pRt = UIStyleHelper.CreateRect("PortraitImg", pFrame.transform);
-            UIStyleHelper.Stretch(pRt, 5, 5, 5, 5);
-            _portraitImg = pRt.gameObject.AddComponent<Image>();
-            _portraitImg.preserveAspect = true;
-
-            _speakerText = UIStyleHelper.CreateText("Speaker", box.transform, "SAL", 22, UIStyleHelper.NeonGold, TextAlignmentOptions.MidlineLeft, FontStyles.Normal, true, true);
-            _speakerText.rectTransform.anchorMin = new Vector2(0.20f, 0.72f);
-            _speakerText.rectTransform.anchorMax = new Vector2(0.96f, 0.94f);
-            _speakerText.rectTransform.offsetMin = Vector2.zero;
-            _speakerText.rectTransform.offsetMax = Vector2.zero;
-
-            _bodyText = UIStyleHelper.CreateText("Body", box.transform, "", 19, UIStyleHelper.CreamPaper, TextAlignmentOptions.TopLeft, FontStyles.Normal, true, true);
-            _bodyText.enableAutoSizing = true;
-            _bodyText.fontSizeMin = 14;
-            _bodyText.fontSizeMax = 21;
-            _bodyText.rectTransform.anchorMin = new Vector2(0.20f, 0.18f);
-            _bodyText.rectTransform.anchorMax = new Vector2(0.96f, 0.71f);
-            _bodyText.rectTransform.offsetMin = Vector2.zero;
-            _bodyText.rectTransform.offsetMax = Vector2.zero;
-
-            _continueHintText = UIStyleHelper.CreateText("Hint", box.transform, "[SPACE / CLICK / A] CONTINUE >", 13, UIStyleHelper.NeonGold, TextAlignmentOptions.MidlineRight, FontStyles.Normal, true, true);
-            _continueHintText.rectTransform.anchorMin = new Vector2(0.50f, 0.04f);
-            _continueHintText.rectTransform.anchorMax = new Vector2(0.96f, 0.18f);
-            _continueHintText.rectTransform.offsetMin = Vector2.zero;
-            _continueHintText.rectTransform.offsetMax = Vector2.zero;
+            _continueHintText = UIStyleHelper.Label(box.transform, "[SPACE] >", 250, 57, 168, 10, 20, Pal.Teal2, TextAlignmentOptions.MidlineRight, UIStyleHelper.TxtFx.Shadow);
 
             _dialoguePanel.SetActive(false);
         }
 
         private void BuildTitleScreen(Action onNewGame, Action onContinue, Action onOpenSettings)
         {
-            var bg = UIStyleHelper.CreatePanel("TitleScreen", _root, new Color(0.03f, 0.05f, 0.08f, 1f));
+            var bg = UIStyleHelper.CreatePanel("TitleScreen", _root, Pal.Ink);
             UIStyleHelper.Stretch(bg.rectTransform);
+            bg.raycastTarget = true;
             _titlePanel = bg.gameObject;
 
-            var artImg = UIStyleHelper.CreateImage("TitleBgArt", bg.transform, "bg_gas_station", false, new Color(0.70f, 0.74f, 0.80f, 0.72f));
-            UIStyleHelper.Stretch(artImg.rectTransform);
+            var art = UIStyleHelper.Pix("TitleArt", bg.transform, "bg_title");
+            UIStyleHelper.Place(art.rectTransform, 0, 0, 480, 270, Anc.C);
 
-            // Warm dark radial vignette scrim
-            var scrim = UIStyleHelper.CreatePanel("Scrim", bg.transform, new Color(0.02f, 0.05f, 0.06f, 0.42f));
-            UIStyleHelper.Stretch(scrim.rectTransform);
+            var logo = UIStyleHelper.Pix("Logo", bg.transform, "ui_title_logo");
+            _titleLogoRt = logo.rectTransform;
+            UIStyleHelper.Place(_titleLogoRt, 120, 16, 240, 96, Anc.C);
+            _titleLogoBase = _titleLogoRt.anchoredPosition;
 
-            // HAND-LETTERED NEON "MIDNIGHT SCRATCH" ROUTE 66 MARQUEE LOGO!
-            var logoImg = UIStyleHelper.CreateImage("HandLetteredLogo", bg.transform, "ui_title_logo", true, Color.white);
-            _titleLogoRt = logoImg.rectTransform;
-            _titleLogoRt.anchorMin = new Vector2(0.16f, 0.45f);
-            _titleLogoRt.anchorMax = new Vector2(0.84f, 0.97f);
-            _titleLogoRt.offsetMin = Vector2.zero;
-            _titleLogoRt.offsetMax = Vector2.zero;
-
-            // Chunky wooden/ticket menu buttons stack
+            // Buttons sit on the road strip at the bottom of the painting, clear of the car and the store.
             var stack = UIStyleHelper.CreateRect("Buttons", bg.transform);
-            stack.anchorMin = new Vector2(0.32f, 0.11f);
-            stack.anchorMax = new Vector2(0.68f, 0.43f);
-            stack.offsetMin = Vector2.zero;
-            stack.offsetMax = Vector2.zero;
-            var vlg = stack.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.spacing = 12;
-            vlg.childControlHeight = true;
-            vlg.childControlWidth = true;
-            vlg.childForceExpandHeight = true;
+            UIStyleHelper.Place(stack, 60, 238, 360, 22, Anc.C);
+            var hlg = stack.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 10 * UIStyleHelper.PX;
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlHeight = true;
+            hlg.childControlWidth = true;
+            hlg.childForceExpandHeight = true;
+            hlg.childForceExpandWidth = false;
 
-            _continueBtn = UIStyleHelper.CreateButton("ContinueBtn", stack, "CONTINUE NIGHT SHIFT", new Color(0.18f, 0.74f, 0.42f), Color.white, 20, () => {
-                _titlePanel.SetActive(false);
-                onContinue?.Invoke();
-            }, UIStyleHelper.InkDark, "ui_wood_plank");
-
-            UIStyleHelper.CreateButton("NewGameBtn", stack, "WALK INTO SAL'S (NEW GAME)", new Color(0.95f, 0.42f, 0.65f), Color.white, 19, () => {
-                _titlePanel.SetActive(false);
-                onNewGame?.Invoke();
-            }, UIStyleHelper.InkDark, "ui_wood_plank");
-
-            UIStyleHelper.CreateButton("SettingsBtn", stack, "SAL'S POCKET PAGER (SETTINGS)", new Color(0.28f, 0.78f, 0.46f), UIStyleHelper.NeonGold, 16, () => {
-                onOpenSettings?.Invoke();
-            }, UIStyleHelper.InkDark, "ui_wood_plank");
-
-            var footer = UIStyleHelper.CreateText("Footer", bg.transform, "MOUSE & KEYBOARD  •  XBOX GAMEPAD  •  TOUCH  |  ROUTE 66 FUEL & FORTUNE", 13, UIStyleHelper.CreamPaper, TextAlignmentOptions.Center, FontStyles.Normal, true, true);
-            footer.rectTransform.anchorMin = new Vector2(0.05f, 0.02f);
-            footer.rectTransform.anchorMax = new Vector2(0.95f, 0.08f);
-            footer.rectTransform.offsetMin = Vector2.zero;
-            footer.rectTransform.offsetMax = Vector2.zero;
+            Button Add(string name, string label, string style, Action a)
+            {
+                var b = UIStyleHelper.Btn(name, stack, label, style, 40, a);
+                b.gameObject.AddComponent<LayoutElement>().preferredWidth = 108 * UIStyleHelper.PX;
+                return b;
+            }
+            _continueBtn = Add("ContinueBtn", "Continue Shift", "lime", () => { _titlePanel.SetActive(false); onContinue?.Invoke(); });
+            Add("NewGameBtn", "New Game", "pink", () => { _titlePanel.SetActive(false); onNewGame?.Invoke(); });
+            Add("SettingsBtn", "Settings", "paper", () => onOpenSettings?.Invoke());
         }
 
         public void ShowTitleScreen(bool hasSave)
@@ -307,37 +258,26 @@ namespace MidnightScratch
 
         private void BuildVictoryPanel(Action onEndlessContinue)
         {
-            var dim = UIStyleHelper.CreatePanel("VictoryPanel", _root, new Color(0.02f, 0.02f, 0.05f, 0.90f));
+            var dim = UIStyleHelper.CreatePanel("VictoryPanel", _root, Pal.A(Pal.Ink, 0.9f));
             UIStyleHelper.Stretch(dim.rectTransform);
+            dim.raycastTarget = true;
             _victoryPanel = dim.gameObject;
 
-            var card = UIStyleHelper.CreateImage("VictoryBook", dim.transform, "ui_almanac_book", true, Color.white);
-            card.rectTransform.anchorMin = new Vector2(0.12f, 0.08f);
-            card.rectTransform.anchorMax = new Vector2(0.88f, 0.92f);
-            card.rectTransform.offsetMin = Vector2.zero;
-            card.rectTransform.offsetMax = Vector2.zero;
+            var book = UIStyleHelper.Pix("VictoryBook", dim.transform, "ui_book_open");
+            UIStyleHelper.Place(book.rectTransform, 90, 40, 300, 190, Anc.C);
 
-            var head = UIStyleHelper.CreateText("VicTitle", card.transform, "* SOVEREIGN OF ROUTE 66 *", 32, new Color(0.55f, 0.12f, 0.22f), TextAlignmentOptions.Center, FontStyles.Normal, true, false);
-            head.rectTransform.anchorMin = new Vector2(0.10f, 0.76f);
-            head.rectTransform.anchorMax = new Vector2(0.90f, 0.89f);
-            head.rectTransform.offsetMin = Vector2.zero;
-            head.rectTransform.offsetMax = Vector2.zero;
+            var head = UIStyleHelper.Label(book.transform, "King of Route 66", 20, 14, 260, 20, 50, Pal.Red1, TextAlignmentOptions.Center);
+            head.textWrappingMode = TextWrappingModes.NoWrap;
+            _victoryStatsText = UIStyleHelper.CreateText("VicStats", book.transform, "", 30, Pal.Ink, TextAlignmentOptions.Top);
+            UIStyleHelper.PlaceIn(_victoryStatsText.rectTransform, 24, 40, 252, 110);
+            UIStyleHelper.AutoSize(_victoryStatsText, 20, 30);
 
-            _victoryStatsText = UIStyleHelper.CreateText("VicStats", card.transform, "", 16, UIStyleHelper.InkDark, TextAlignmentOptions.Center, FontStyles.Normal, true, false);
-            _victoryStatsText.rectTransform.anchorMin = new Vector2(0.12f, 0.25f);
-            _victoryStatsText.rectTransform.anchorMax = new Vector2(0.88f, 0.74f);
-            _victoryStatsText.rectTransform.offsetMin = Vector2.zero;
-            _victoryStatsText.rectTransform.offsetMax = Vector2.zero;
-
-            var btn = UIStyleHelper.CreateButton("EndlessBtn", card.transform, "ENTER ENDLESS HIGH-ROLLER MODE!", new Color(0.18f, 0.74f, 0.42f), Color.white, 18, () => {
+            var btn = UIStyleHelper.Btn("EndlessBtn", book.transform, "Keep Scratching (Endless)", "lime", 30, () =>
+            {
                 _victoryPanel.SetActive(false);
                 onEndlessContinue?.Invoke();
-            }, UIStyleHelper.InkDark, "ui_wood_plank");
-            var brt = btn.GetComponent<RectTransform>();
-            brt.anchorMin = new Vector2(0.22f, 0.11f);
-            brt.anchorMax = new Vector2(0.78f, 0.22f);
-            brt.offsetMin = Vector2.zero;
-            brt.offsetMax = Vector2.zero;
+            });
+            UIStyleHelper.PlaceIn(btn.GetComponent<RectTransform>(), 70, 156, 160, 20);
 
             _victoryPanel.SetActive(false);
         }
@@ -347,12 +287,12 @@ namespace MidnightScratch
             if (_victoryPanel == null) return;
             TimeSpan ts = TimeSpan.FromSeconds(state.totalPlaySeconds);
             _victoryStatsText.text =
-                "FROM $12 AT EXIT 49 TO THE SOVEREIGN OF ROUTE 66!\n\n" +
-                $"LIFETIME FORTUNE: {MoneyFmt.Format(state.lifetimeEarned)}\n" +
-                $"CARDS SCRATCHED: {state.totalCardsScratched:N0}  |  JACKPOTS: {state.totalJackpots:N0}\n" +
-                $"BIGGEST PULL: {MoneyFmt.Format(state.biggestSingleWin)}\n" +
-                $"SHIFT REBIRTHS: {state.shiftsCompleted}  |  HOLO STICKERS: {state.ownedStickers.Count}/12\n" +
-                $"PLAY TIME: {ts.Hours:00}H {ts.Minutes:00}M {ts.Seconds:00}S";
+                "From $12 at Exit 49 to the King of Route 66.\n\n" +
+                $"Lifetime fortune: {MoneyFmt.Format(state.lifetimeEarned)}\n" +
+                $"Tickets scratched: {state.totalCardsScratched:N0}   Jackpots: {state.totalJackpots:N0}\n" +
+                $"Biggest pull: {MoneyFmt.Format(state.biggestSingleWin)}\n" +
+                $"Shift rebirths: {state.shiftsCompleted}   Stickers: {state.ownedStickers.Count}/12\n" +
+                $"Play time: {(int)ts.TotalHours}h {ts.Minutes:00}m";
             _victoryPanel.SetActive(true);
             SpawnConfettiBurst(new Vector2(Screen.width * 0.5f, Screen.height * 0.6f), 65);
         }
@@ -379,23 +319,28 @@ namespace MidnightScratch
                 return;
             }
             _currentLine = _queue.Dequeue();
-            _speakerText.text = _currentLine.speaker.ToUpper();
             _bodyText.text = "";
             _visibleChars = 0;
             _typeTimer = 0f;
 
-            string artKey = _currentLine.portrait switch
+            _speakerText.text = _currentLine.speaker == "Player" ? "You" : _currentLine.speaker;
+            _portraitImg.sprite = PortraitFor(_currentLine.portrait, _currentLine.text);
+        }
+
+        /// <summary>Portrait sprite for a speaker; Sal gets happy/worried variants based on what he's saying.</summary>
+        public static Sprite PortraitFor(string who, string line = null)
+        {
+            who = string.IsNullOrEmpty(who) ? "sal" : who.ToLowerInvariant();
+            string key = "portrait_" + who;
+            if (who == "sal" && !string.IsNullOrEmpty(line))
             {
-                "sal" => "char_sal",
-                "player" => "char_player",
-                "brenda" => "char_brenda",
-                "vinnie" => "char_vinnie",
-                "sterling" => "char_sterling",
-                "coyote" => "bobble_stage2_sticker",
-                _ => "char_sal"
-            };
-            var sp = UIStyleHelper.LoadArt(artKey);
-            _portraitImg.sprite = sp != null ? sp : UIStyleHelper.WhiteSprite;
+                string l = line.ToLowerInvariant();
+                if (l.Contains("!") && (l.Contains("win") || l.Contains("whoa") || l.Contains("jackpot") || l.Contains("prize") || l.Contains("money")))
+                    key = "portrait_sal_happy";
+                else if (l.Contains("broke") || l.Contains("audit") || l.Contains("uh") || l.Contains("sorry") || l.Contains("ouch"))
+                    key = "portrait_sal_worried";
+            }
+            return UIStyleHelper.LoadArt(key) ?? UIStyleHelper.LoadArt("portrait_sal") ?? UIStyleHelper.WhiteSprite;
         }
 
         public void AdvanceDialogue()
@@ -412,15 +357,10 @@ namespace MidnightScratch
         public void ShowBark(string speakerPortrait, string text, float duration = 4.2f)
         {
             if (_barkRoot == null) return;
-            string key = speakerPortrait switch
-            {
-                "coyote" => "bobble_stage2_sticker",
-                "brenda" => "char_brenda",
-                "vinnie" => "char_vinnie",
-                "sterling" => "char_sterling",
-                _ => "char_sal"
-            };
-            _barkPortrait.sprite = UIStyleHelper.LoadArt(key);
+            _barkPortrait.sprite = PortraitFor(speakerPortrait, text);
+            // barks arrive as  SAL: "line"  — the portrait already says who's talking
+            int q = text.IndexOf(": \"", StringComparison.Ordinal);
+            if (q > 0 && q < 14 && text.EndsWith("\"")) text = text.Substring(q + 3, text.Length - q - 4);
             _barkText.text = text;
             _barkRoot.gameObject.SetActive(true);
             _barkTimer = duration;
@@ -432,17 +372,25 @@ namespace MidnightScratch
             bool isBig = title.Contains("BIG PRIZE");
             bool isMega = mega || title.Contains("MEGA PRIZE");
 
-            if (isBig || isMega)
+            bool isJackpot = title.Contains("JACKPOT");
+            _starburstImg.sprite = UIStyleHelper.LoadArt(isMega ? "ui_starburst_mega" : "ui_starburst");
+            if (isBig || isMega || isJackpot)
             {
+                string key = isMega ? "ui_mega_prize_text" : (isJackpot ? "ui_jackpot_text" : "ui_big_prize_text");
                 _prizeArtImg.enabled = true;
-                _prizeArtImg.sprite = UIStyleHelper.LoadArt(isMega ? "ui_mega_prize_text" : "ui_big_prize_text");
+                _prizeArtImg.sprite = UIStyleHelper.LoadArt(key);
+                var sz = UIStyleHelper.NativeSize(key);
+                _prizeArtImg.rectTransform.sizeDelta = sz;
+                _prizeArtImg.rectTransform.anchoredPosition = new Vector2(150 * UIStyleHelper.PX, -100 * UIStyleHelper.PX);
                 _bannerCustomTitle.text = "";
+                _starburstImg.enabled = true;
             }
             else
             {
                 _prizeArtImg.enabled = false;
                 _bannerCustomTitle.text = title;
                 _bannerCustomTitle.color = borderColor;
+                _starburstImg.enabled = true;
             }
 
             _bannerSub.text = subtitle;
@@ -462,70 +410,67 @@ namespace MidnightScratch
             _shakeTimer = Mathf.Max(_shakeTimer, duration);
         }
 
-        public void SpawnFloatingText(Vector2 screenPos, string text, Color color, float fontSize = 24f)
+        public void SpawnFloatingText(Vector2 screenPos, string text, Color color, float fontSize = 30f)
         {
             if (_fxLayer == null) return;
-            var tmp = UIStyleHelper.CreateText("FloatTxt", _fxLayer, text, fontSize, color, TextAlignmentOptions.Center, FontStyles.Normal, true, true);
-            var ol = tmp.gameObject.AddComponent<Outline>();
-            ol.effectColor = UIStyleHelper.InkDark;
-            ol.effectDistance = new Vector2(2.5f, -2.5f);
-            tmp.rectTransform.sizeDelta = new Vector2(360, 56);
+            var tmp = UIStyleHelper.CreateText("FloatTxt", _fxLayer, text, fontSize, color, TextAlignmentOptions.Center);
+            UIStyleHelper.SetTextFx(tmp, UIStyleHelper.TxtFx.Outline);
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.rectTransform.sizeDelta = new Vector2(480, 80);
             tmp.rectTransform.position = screenPos;
 
             _activeFx.Add(new FloatingFx
             {
                 rt = tmp.rectTransform,
                 txt = tmp,
-                vel = new Vector2(UnityEngine.Random.Range(-32f, 32f), 105f),
+                vel = new Vector2(UnityEngine.Random.Range(-24f, 24f), 120f),
                 life = 1.2f,
                 maxLife = 1.2f,
-                gravity = false
+                gravity = false,
+                pixelSnap = true
             });
         }
 
-        public void SpawnFlyingSprite(Vector2 screenPos, string artKey, float size = 86f, Vector2? customVel = null)
+        public void SpawnFlyingSprite(Vector2 screenPos, string artKey, float size = 64f, Vector2? customVel = null)
         {
             if (_fxLayer == null) return;
-            var img = UIStyleHelper.CreateImage("FlyProp", _fxLayer, artKey, true, Color.white);
+            var img = UIStyleHelper.CreateImage("FlyProp", _fxLayer, artKey, true);
             img.raycastTarget = false;
-            img.rectTransform.sizeDelta = new Vector2(size, size);
+            var nat = UIStyleHelper.NativeSize(artKey);
+            img.rectTransform.sizeDelta = nat.x > 0 ? nat : new Vector2(size, size);
             img.rectTransform.position = screenPos;
 
             _activeFx.Add(new FloatingFx
             {
                 rt = img.rectTransform,
                 img = img,
-                vel = customVel ?? new Vector2(UnityEngine.Random.Range(-220f, 220f), UnityEngine.Random.Range(280f, 440f)),
-                rotSpeed = UnityEngine.Random.Range(-480f, 480f),
-                life = 1.35f,
-                maxLife = 1.35f,
-                gravity = true
+                vel = customVel ?? new Vector2(UnityEngine.Random.Range(-220f, 220f), UnityEngine.Random.Range(300f, 460f)),
+                life = 1.3f,
+                maxLife = 1.3f,
+                gravity = true,
+                pixelSnap = true
             });
         }
 
         public void SpawnFoilSparkles(Vector2 screenPos, Color color)
         {
             if (_fxLayer == null) return;
-            int count = Mathf.Max(1, Mathf.RoundToInt(5 * (_settings != null ? _settings.ParticleMultiplier : 1f)));
+            int count = Mathf.Max(1, Mathf.RoundToInt(4 * (_settings != null ? _settings.ParticleMultiplier : 1f)));
             for (int i = 0; i < count; i++)
             {
-                var rt = UIStyleHelper.CreateRect("Flake", _fxLayer);
-                rt.sizeDelta = new Vector2(UnityEngine.Random.Range(7f, 14f), UnityEngine.Random.Range(4f, 8f));
-                rt.position = screenPos + UnityEngine.Random.insideUnitCircle * 14f;
-                var img = rt.gameObject.AddComponent<Image>();
-                img.sprite = UIStyleHelper.WhiteSprite;
-                img.color = Color.Lerp(color, Color.white, UnityEngine.Random.Range(0.25f, 0.8f));
+                var img = UIStyleHelper.CreateImage("Flake", _fxLayer, "fx_foil_flake_" + UnityEngine.Random.Range(0, 3), true, color);
                 img.raycastTarget = false;
-
+                img.rectTransform.sizeDelta = new Vector2(16, 16);
+                img.rectTransform.position = screenPos + UnityEngine.Random.insideUnitCircle * 16f;
                 _activeFx.Add(new FloatingFx
                 {
-                    rt = rt,
+                    rt = img.rectTransform,
                     img = img,
-                    vel = new Vector2(UnityEngine.Random.Range(-155f, 155f), UnityEngine.Random.Range(55f, 210f)),
-                    rotSpeed = UnityEngine.Random.Range(-520f, 520f),
-                    life = 0.48f,
-                    maxLife = 0.48f,
-                    gravity = true
+                    vel = new Vector2(UnityEngine.Random.Range(-170f, 170f), UnityEngine.Random.Range(60f, 220f)),
+                    life = 0.5f,
+                    maxLife = 0.5f,
+                    gravity = true,
+                    pixelSnap = true
                 });
             }
         }
@@ -534,28 +479,26 @@ namespace MidnightScratch
         {
             if (_fxLayer == null) return;
             int count = Mathf.Clamp(Mathf.RoundToInt(baseCount * (_settings != null ? _settings.ParticleMultiplier : 1f)), 6, 90);
-            Color[] palette = { UIStyleHelper.NeonGold, UIStyleHelper.NeonCyan, UIStyleHelper.NeonPink, UIStyleHelper.NeonGreen, Color.white };
             for (int i = 0; i < count; i++)
             {
-                var rt = UIStyleHelper.CreateRect("Confetti", _fxLayer);
-                rt.sizeDelta = new Vector2(UnityEngine.Random.Range(10f, 18f), UnityEngine.Random.Range(10f, 18f));
-                rt.position = screenPos;
-                var img = rt.gameObject.AddComponent<Image>();
-                img.sprite = UIStyleHelper.WhiteSprite;
-                img.color = palette[i % palette.Length];
+                string key = i % 7 == 0 ? "fx_spark" : (i % 5 == 0 ? "fx_coin_bit" : "fx_confetti_" + (i % 4));
+                var img = UIStyleHelper.CreateImage("Confetti", _fxLayer, key, true);
                 img.raycastTarget = false;
+                img.rectTransform.sizeDelta = UIStyleHelper.NativeSize(key);
+                img.rectTransform.position = screenPos;
 
                 float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                float spd = UnityEngine.Random.Range(160f, 560f);
+                float spd = UnityEngine.Random.Range(180f, 600f);
                 _activeFx.Add(new FloatingFx
                 {
-                    rt = rt,
+                    rt = img.rectTransform,
                     img = img,
-                    vel = new Vector2(Mathf.Cos(ang) * spd, Mathf.Sin(ang) * spd + 190f),
-                    rotSpeed = UnityEngine.Random.Range(-360f, 360f),
-                    life = UnityEngine.Random.Range(0.85f, 1.45f),
-                    maxLife = 1.45f,
-                    gravity = true
+                    vel = new Vector2(Mathf.Cos(ang) * spd, Mathf.Sin(ang) * spd + 200f),
+                    life = UnityEngine.Random.Range(0.9f, 1.5f),
+                    maxLife = 1.5f,
+                    gravity = true,
+                    pixelSnap = true,
+                    flip = key.StartsWith("fx_confetti")
                 });
             }
         }
@@ -567,9 +510,9 @@ namespace MidnightScratch
             // Gentle fun neon marquee bob on title screen logo
             if (IsTitleOpen && _titleLogoRt != null)
             {
-                float s = 1f + Mathf.Sin(Time.unscaledTime * 2.2f) * 0.025f;
-                _titleLogoRt.localScale = new Vector3(s, s, 1f);
-                _titleLogoRt.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(Time.unscaledTime * 1.4f) * 1.4f);
+                // lazy one-pixel float, like a sign on a spring
+                float bob = Mathf.Round(Mathf.Sin(Time.unscaledTime * 2.2f) * 1.4f);
+                _titleLogoRt.anchoredPosition = _titleLogoBase + new Vector2(0, bob * UIStyleHelper.PX);
             }
 
             if (IsDialogueOpen && _currentLine != null)
@@ -606,10 +549,18 @@ namespace MidnightScratch
             {
                 _bannerTimer -= dt;
                 float t = 1f - (_bannerTimer / Mathf.Max(0.01f, _bannerDuration));
-                float scale = t < 0.14f ? Mathf.Lerp(0.35f, 1.12f, t / 0.14f) : (t < 0.26f ? Mathf.Lerp(1.12f, 1.0f, (t - 0.14f) / 0.12f) : 1f);
+                // Pixel-safe pop: discrete scales where one art pixel stays a whole number of screen pixels
+                // at 1080p (4px -> 2px -> 5px -> 4px). No smooth tweening, which would smear the lettering.
+                float elapsed = _bannerDuration - _bannerTimer;
+                float scale = elapsed < 0.05f ? 0.5f : (elapsed < 0.13f ? 1.25f : 1f);
                 _bannerRoot.localScale = new Vector3(scale, scale, 1f);
-                if (_starburstRt != null)
-                    _starburstRt.Rotate(0, 0, 26f * dt);
+                // shimmer: mirror the burst every few frames (alternating rays swap colours) — no smeary rotation
+                _burstFlipTimer += dt;
+                if (_starburstRt != null && _burstFlipTimer > 0.09f)
+                {
+                    _burstFlipTimer = 0f;
+                    _starburstRt.localScale = new Vector3(-_starburstRt.localScale.x, 1f, 1f);
+                }
                 if (_bannerTimer <= 0f)
                     _bannerRoot.gameObject.SetActive(false);
             }
@@ -624,7 +575,9 @@ namespace MidnightScratch
                 }
                 else
                 {
-                    _shakeTarget.anchoredPosition = _shakeOrigin + UnityEngine.Random.insideUnitCircle * _shakeIntensity;
+                    Vector2 o = UnityEngine.Random.insideUnitCircle * _shakeIntensity;
+                    float p = UIStyleHelper.PX;
+                    _shakeTarget.anchoredPosition = _shakeOrigin + new Vector2(Mathf.Round(o.x / p) * p, Mathf.Round(o.y / p) * p);
                 }
             }
 
@@ -639,16 +592,21 @@ namespace MidnightScratch
                     continue;
                 }
                 if (fx.gravity) fx.vel.y -= 680f * dt;
-                fx.rt.position += (Vector3)(fx.vel * dt);
-                float a = Mathf.Clamp01(fx.life / (fx.maxLife * 0.40f));
-                if (fx.txt != null)
-                {
-                    var c = fx.txt.color; c.a = a; fx.txt.color = c;
-                }
+                if (!fx.posInit) { fx.pos = fx.rt.position; fx.posInit = true; }
+                fx.pos += fx.vel * dt;
+                // snap to the art-pixel grid in screen space so particles never land between pixels
+                float step = UIStyleHelper.PX * (_root != null ? _root.lossyScale.x : 1f);
+                fx.rt.position = fx.pixelSnap && step > 0.5f
+                    ? new Vector3(Mathf.Round(fx.pos.x / step) * step, Mathf.Round(fx.pos.y / step) * step, 0f)
+                    : (Vector3)fx.pos;
+                // pixel fade: blink out during the last 30% instead of alpha-blending
+                bool visible = fx.life > fx.maxLife * 0.3f || Mathf.FloorToInt(fx.life * 20f) % 2 == 0;
+                if (fx.txt != null) fx.txt.enabled = visible;
                 if (fx.img != null)
                 {
-                    var c = fx.img.color; c.a = a; fx.img.color = c;
-                    fx.rt.Rotate(0, 0, fx.rotSpeed * dt);
+                    fx.img.enabled = visible;
+                    if (fx.flip && Mathf.FloorToInt(fx.life * 12f) % 2 == 0)
+                        fx.rt.localScale = new Vector3(-fx.rt.localScale.x, fx.rt.localScale.y, 1f);
                 }
             }
         }

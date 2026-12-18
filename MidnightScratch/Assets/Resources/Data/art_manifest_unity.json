@@ -1,0 +1,934 @@
+{
+ "entries": [
+  {
+   "key": "card_coyote_vault",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    10,
+    85,
+    80,
+    30
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_crown_jewel",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    11,
+    50,
+    78,
+    78
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_diesel_dash",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    10,
+    76,
+    80,
+    52
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_golden_rig",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    11,
+    56,
+    78,
+    78
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_highway_heist",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    2,
+    82,
+    96,
+    50
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_lucky_penny",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    10,
+    89,
+    80,
+    30
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_midnight_express",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    11,
+    49,
+    78,
+    78
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_neon_arcade",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    11,
+    41,
+    78,
+    78
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_roadside_diner",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    10,
+    71,
+    80,
+    52
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_roller_grill",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    10,
+    74,
+    80,
+    52
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_syndicate_black",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    10,
+    88,
+    80,
+    30
+   ],
+   "screen": []
+  },
+  {
+   "key": "card_tornado_alley",
+   "size": [
+    100,
+    140
+   ],
+   "border": [],
+   "play": [
+    2,
+    81,
+    96,
+    50
+   ],
+   "screen": []
+  },
+  {
+   "key": "ui_bar_blue",
+   "size": [
+    8,
+    6
+   ],
+   "border": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_bar_gold",
+   "size": [
+    8,
+    6
+   ],
+   "border": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_bar_lime",
+   "size": [
+    8,
+    6
+   ],
+   "border": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_bar_pink",
+   "size": [
+    8,
+    6
+   ],
+   "border": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_bar_red",
+   "size": [
+    8,
+    6
+   ],
+   "border": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_bar_teal",
+   "size": [
+    8,
+    6
+   ],
+   "border": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_blue",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_blue_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_gold",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_gold_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_ink",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_ink_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_lime",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_lime_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_orng",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_orng_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_paper",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_paper_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_pink",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_pink_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_purp",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_purp_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_red",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_red_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_teal",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_teal_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_wood",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_btn_wood_p",
+   "size": [
+    20,
+    18
+   ],
+   "border": [
+    6,
+    7,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_case",
+   "size": [
+    40,
+    40
+   ],
+   "border": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_crate",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_inset",
+   "size": [
+    12,
+    12
+   ],
+   "border": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_inset_paper",
+   "size": [
+    12,
+    12
+   ],
+   "border": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_pager",
+   "size": [
+    260,
+    180
+   ],
+   "border": [],
+   "play": [],
+   "screen": [
+    30,
+    28,
+    200,
+    104
+   ]
+  },
+  {
+   "key": "ui_paper",
+   "size": [
+    24,
+    24
+   ],
+   "border": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_paper_aged",
+   "size": [
+    24,
+    24
+   ],
+   "border": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_row_blue",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_row_gold",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_row_ink",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_row_lime",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_row_orng",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_row_paper",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_row_pink",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_row_purp",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_row_red",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_row_teal",
+   "size": [
+    32,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_speech",
+   "size": [
+    28,
+    24
+   ],
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_spot",
+   "size": [
+    12,
+    12
+   ],
+   "border": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_spot_win",
+   "size": [
+    12,
+    12
+   ],
+   "border": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_tab_off",
+   "size": [
+    20,
+    14
+   ],
+   "border": [
+    6,
+    1,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  },
+  {
+   "key": "ui_tab_on",
+   "size": [
+    20,
+    14
+   ],
+   "border": [
+    6,
+    1,
+    6,
+    6
+   ],
+   "play": [],
+   "screen": []
+  }
+ ]
+}
