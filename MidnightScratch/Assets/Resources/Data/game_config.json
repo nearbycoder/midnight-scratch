@@ -1,0 +1,1349 @@
+{
+  "gameTitle": "Midnight Scratch",
+  "subtitle": "Route 66 Fuel & Fortune",
+  "startingCash": 12,
+  "tipJarBasePayout": 4,
+  "prestigeThreshold": 2500000,
+  "crownWinsRequired": 25,
+  "cards": [
+    {
+      "id": "lucky_penny",
+      "name": "Lucky Penny",
+      "tagline": "Found heads-up by Pump 4. Mostly clean.",
+      "act": 1,
+      "cost": 5,
+      "unlockCash": 0,
+      "mechanic": "Match2",
+      "spotCount": 3,
+      "difficulty": 1,
+      "xpPerLevel": 10,
+      "maxLevel": 10,
+      "foilColor": "#C87D4B",
+      "accentColor": "#FFB347",
+      "artKey": "card_lucky_penny",
+      "symbols": [
+        {
+          "id": "penny",
+          "name": "Copper Penny",
+          "icon": "\u00a2",
+          "baseWeight": 52,
+          "basePayout": 6,
+          "isJackpot": false
+        },
+        {
+          "id": "clover",
+          "name": "Roadside Clover",
+          "icon": "\u2663",
+          "baseWeight": 30,
+          "basePayout": 11,
+          "isJackpot": false
+        },
+        {
+          "id": "horseshoe",
+          "name": "Rusty Shoe",
+          "icon": "\u03a9",
+          "baseWeight": 15,
+          "basePayout": 22,
+          "isJackpot": false
+        },
+        {
+          "id": "gold_penny",
+          "name": "1943 Mint Penny",
+          "icon": "\u2605",
+          "baseWeight": 3,
+          "basePayout": 60,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "roadside_diner",
+      "name": "Roadside Diner",
+      "tagline": "All-you-can-scratch flapjacks & bottomless joe.",
+      "act": 1,
+      "cost": 25,
+      "unlockCash": 140,
+      "mechanic": "Match3",
+      "spotCount": 5,
+      "difficulty": 2,
+      "xpPerLevel": 14,
+      "maxLevel": 10,
+      "foilColor": "#D94E4E",
+      "accentColor": "#FFE066",
+      "artKey": "card_roadside_diner",
+      "symbols": [
+        {
+          "id": "coffee",
+          "name": "Burnt Coffee",
+          "icon": "\u2615",
+          "baseWeight": 39,
+          "basePayout": 26,
+          "isJackpot": false
+        },
+        {
+          "id": "pancake",
+          "name": "Short Stack",
+          "icon": "\u25cf",
+          "baseWeight": 30,
+          "basePayout": 50,
+          "isJackpot": false
+        },
+        {
+          "id": "pie",
+          "name": "Cherry Pie",
+          "icon": "\u25b2",
+          "baseWeight": 19,
+          "basePayout": 105,
+          "isJackpot": false
+        },
+        {
+          "id": "jukebox",
+          "name": "Neon Jukebox",
+          "icon": "\u266a",
+          "baseWeight": 9,
+          "basePayout": 240,
+          "isJackpot": false
+        },
+        {
+          "id": "golden_mug",
+          "name": "Golden Diner Mug",
+          "icon": "\u2605",
+          "baseWeight": 3,
+          "basePayout": 650,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "diesel_dash",
+      "name": "Diesel Dash",
+      "tagline": "18 wheels of pure highway dopamine.",
+      "act": 1,
+      "cost": 150,
+      "unlockCash": 800,
+      "mechanic": "Match3",
+      "spotCount": 6,
+      "difficulty": 3,
+      "xpPerLevel": 16,
+      "maxLevel": 10,
+      "foilColor": "#3A7CA5",
+      "accentColor": "#5CE1E6",
+      "artKey": "card_diesel_dash",
+      "symbols": [
+        {
+          "id": "tire",
+          "name": "Spare Tire",
+          "icon": "\u25ce",
+          "baseWeight": 38,
+          "basePayout": 155,
+          "isJackpot": false
+        },
+        {
+          "id": "nozzle",
+          "name": "Chrome Nozzle",
+          "icon": "\u26fd",
+          "baseWeight": 30,
+          "basePayout": 310,
+          "isJackpot": false
+        },
+        {
+          "id": "flame",
+          "name": "Turbo Flame",
+          "icon": "\u2666",
+          "baseWeight": 20,
+          "basePayout": 680,
+          "isJackpot": false
+        },
+        {
+          "id": "horn",
+          "name": "Air Horn",
+          "icon": "\u26a1",
+          "baseWeight": 9,
+          "basePayout": 1650,
+          "isJackpot": false
+        },
+        {
+          "id": "chrome_rig",
+          "name": "Chrome Big Rig",
+          "icon": "\u2605",
+          "baseWeight": 3,
+          "basePayout": 4200,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "roller_grill",
+      "name": "Roller Grill Riches",
+      "tagline": "Rotating since 2003. Each icon adds or subtracts!",
+      "act": 2,
+      "cost": 1200,
+      "unlockCash": 9000,
+      "mechanic": "AddSubtract",
+      "spotCount": 6,
+      "difficulty": 4,
+      "xpPerLevel": 22,
+      "maxLevel": 10,
+      "foilColor": "#E07A2F",
+      "accentColor": "#FFDD4A",
+      "artKey": "card_roller_grill",
+      "symbols": [
+        {
+          "id": "mystery_meat",
+          "name": "2003 Mystery Dog",
+          "icon": "\u2716",
+          "baseWeight": 26,
+          "basePayout": -750,
+          "isJackpot": false
+        },
+        {
+          "id": "napkin",
+          "name": "Soggy Napkin",
+          "icon": "\u25ab",
+          "baseWeight": 26,
+          "basePayout": 0,
+          "isJackpot": false
+        },
+        {
+          "id": "taquito",
+          "name": "Crispy Taquito",
+          "icon": "\u25ac",
+          "baseWeight": 23,
+          "basePayout": 280,
+          "isJackpot": false
+        },
+        {
+          "id": "corn_dog",
+          "name": "Mega Corn Dog",
+          "icon": "\u25c6",
+          "baseWeight": 16,
+          "basePayout": 560,
+          "isJackpot": false
+        },
+        {
+          "id": "chili_dog",
+          "name": "Supreme Chili Dog",
+          "icon": "\u25b2",
+          "baseWeight": 7,
+          "basePayout": 1250,
+          "isJackpot": false
+        },
+        {
+          "id": "golden_glizzy",
+          "name": "24K Golden Glizzy",
+          "icon": "\u2605",
+          "baseWeight": 2,
+          "basePayout": 4200,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "neon_arcade",
+      "name": "Neon Arcade",
+      "tagline": "Match 3 with electric 2x Wild Stars!",
+      "act": 2,
+      "cost": 10000,
+      "unlockCash": 240000,
+      "mechanic": "Match3Wild",
+      "spotCount": 7,
+      "difficulty": 4,
+      "xpPerLevel": 26,
+      "maxLevel": 10,
+      "foilColor": "#9B30FF",
+      "accentColor": "#FF4FD8",
+      "artKey": "card_neon_arcade",
+      "symbols": [
+        {
+          "id": "token",
+          "name": "Arcade Token",
+          "icon": "\u25c9",
+          "baseWeight": 36,
+          "basePayout": 5200,
+          "isJackpot": false
+        },
+        {
+          "id": "joystick",
+          "name": "Neon Stick",
+          "icon": "\u271a",
+          "baseWeight": 28,
+          "basePayout": 11000,
+          "isJackpot": false
+        },
+        {
+          "id": "cassette",
+          "name": "Synth Tape",
+          "icon": "\u25a0",
+          "baseWeight": 20,
+          "basePayout": 25000,
+          "isJackpot": false
+        },
+        {
+          "id": "wild_star",
+          "name": "2X WILD STAR",
+          "icon": "\u2726",
+          "baseWeight": 9,
+          "basePayout": 40000,
+          "isJackpot": false
+        },
+        {
+          "id": "trophy",
+          "name": "High-Score Crown",
+          "icon": "\u2605",
+          "baseWeight": 7,
+          "basePayout": 115000,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "coyote_vault",
+      "name": "Coyote Vault",
+      "tagline": "Crack 1 of 3 desert safes for explosive multipliers!",
+      "act": 3,
+      "cost": 85000,
+      "unlockCash": 2800000,
+      "mechanic": "PickADoor",
+      "spotCount": 3,
+      "difficulty": 5,
+      "xpPerLevel": 28,
+      "maxLevel": 10,
+      "foilColor": "#C49A3D",
+      "accentColor": "#53FF9A",
+      "artKey": "card_coyote_vault",
+      "symbols": [
+        {
+          "id": "cactus_alarm",
+          "name": "Dusty Empty Safe",
+          "icon": "\u2716",
+          "baseWeight": 38,
+          "basePayout": 12000,
+          "isJackpot": false
+        },
+        {
+          "id": "silver_stash",
+          "name": "Silver Stash",
+          "icon": "\u25c8",
+          "baseWeight": 35,
+          "basePayout": 62000,
+          "isJackpot": false
+        },
+        {
+          "id": "gold_bullion",
+          "name": "Gold Bullion",
+          "icon": "\u25c6",
+          "baseWeight": 20,
+          "basePayout": 145000,
+          "isJackpot": false
+        },
+        {
+          "id": "coyote_diamond",
+          "name": "Desert Diamond",
+          "icon": "\u2605",
+          "baseWeight": 7,
+          "basePayout": 460000,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "midnight_express",
+      "name": "Midnight Express",
+      "tagline": "3x3 Lucky Bingo! Every matching line stacks!",
+      "act": 3,
+      "cost": 750000,
+      "unlockCash": 35000000,
+      "mechanic": "BingoLine",
+      "spotCount": 9,
+      "difficulty": 5,
+      "xpPerLevel": 32,
+      "maxLevel": 10,
+      "foilColor": "#1E3A5F",
+      "accentColor": "#38BDF8",
+      "artKey": "card_midnight_express",
+      "symbols": [
+        {
+          "id": "ticket",
+          "name": "Punch Ticket",
+          "icon": "\u25a4",
+          "baseWeight": 40,
+          "basePayout": 270000,
+          "isJackpot": false
+        },
+        {
+          "id": "lantern",
+          "name": "Rail Lantern",
+          "icon": "\u25d0",
+          "baseWeight": 30,
+          "basePayout": 620000,
+          "isJackpot": false
+        },
+        {
+          "id": "bell",
+          "name": "Brass Bell",
+          "icon": "\u25b2",
+          "baseWeight": 21,
+          "basePayout": 1450000,
+          "isJackpot": false
+        },
+        {
+          "id": "golden_loco",
+          "name": "Ghost Locomotive",
+          "icon": "\u2605",
+          "baseWeight": 9,
+          "basePayout": 4800000,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "tornado_alley",
+      "name": "Tornado Alley",
+      "tagline": "High-stakes storm grid! Adds massive cash\u2014dodge twisters!",
+      "act": 4,
+      "cost": 6500000,
+      "unlockCash": 420000000,
+      "mechanic": "AddSubtract",
+      "spotCount": 8,
+      "difficulty": 6,
+      "xpPerLevel": 34,
+      "maxLevel": 10,
+      "foilColor": "#2D6A4F",
+      "accentColor": "#A3E635",
+      "artKey": "card_tornado_alley",
+      "symbols": [
+        {
+          "id": "twister",
+          "name": "F5 Twister",
+          "icon": "\u2716",
+          "baseWeight": 26,
+          "basePayout": -3500000,
+          "isJackpot": false
+        },
+        {
+          "id": "barn",
+          "name": "Flying Barn",
+          "icon": "\u25ab",
+          "baseWeight": 25,
+          "basePayout": 0,
+          "isJackpot": false
+        },
+        {
+          "id": "cow",
+          "name": "Lucky Cow",
+          "icon": "\u25cf",
+          "baseWeight": 23,
+          "basePayout": 1450000,
+          "isJackpot": false
+        },
+        {
+          "id": "lightning",
+          "name": "Storm Bolt",
+          "icon": "\u26a1",
+          "baseWeight": 17,
+          "basePayout": 2900000,
+          "isJackpot": false
+        },
+        {
+          "id": "gold_vane",
+          "name": "Golden Weathervane",
+          "icon": "\u25c6",
+          "baseWeight": 7,
+          "basePayout": 6400000,
+          "isJackpot": false
+        },
+        {
+          "id": "eye_storm",
+          "name": "Eye of Fortune",
+          "icon": "\u2605",
+          "baseWeight": 2,
+          "basePayout": 22000000,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "highway_heist",
+      "name": "Highway Heist",
+      "tagline": "Armored convoy scratcher with 2X Wild Keys!",
+      "act": 4,
+      "cost": 55000000,
+      "unlockCash": 4800000000,
+      "mechanic": "Match3Wild",
+      "spotCount": 8,
+      "difficulty": 6,
+      "xpPerLevel": 82,
+      "maxLevel": 10,
+      "foilColor": "#7F1D1D",
+      "accentColor": "#F87171",
+      "artKey": "card_highway_heist",
+      "symbols": [
+        {
+          "id": "crowbar",
+          "name": "Chrome Crowbar",
+          "icon": "\u25ac",
+          "baseWeight": 36,
+          "basePayout": 25000000,
+          "isJackpot": false
+        },
+        {
+          "id": "blueprint",
+          "name": "Vault Blueprint",
+          "icon": "\u25a4",
+          "baseWeight": 28,
+          "basePayout": 58000000,
+          "isJackpot": false
+        },
+        {
+          "id": "duffel",
+          "name": "Cash Duffel",
+          "icon": "\u25a0",
+          "baseWeight": 20,
+          "basePayout": 135000000,
+          "isJackpot": false
+        },
+        {
+          "id": "wild_key",
+          "name": "2X MASTER KEY",
+          "icon": "\u2726",
+          "baseWeight": 9,
+          "basePayout": 210000000,
+          "isJackpot": false
+        },
+        {
+          "id": "syndicate_gold",
+          "name": "Federal Gold Bar",
+          "icon": "\u2605",
+          "baseWeight": 7,
+          "basePayout": 620000000,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "golden_rig",
+      "name": "Golden Rig",
+      "tagline": "3x3 24-Karat Chrome Semi Bingo Matrix!",
+      "act": 5,
+      "cost": 500000000,
+      "unlockCash": 55000000000,
+      "mechanic": "BingoLine",
+      "spotCount": 9,
+      "difficulty": 7,
+      "xpPerLevel": 38,
+      "maxLevel": 10,
+      "foilColor": "#B45309",
+      "accentColor": "#FBBF24",
+      "artKey": "card_golden_rig",
+      "symbols": [
+        {
+          "id": "chrome_hub",
+          "name": "Gold Hubcap",
+          "icon": "\u25ce",
+          "baseWeight": 40,
+          "basePayout": 160000000,
+          "isJackpot": false
+        },
+        {
+          "id": "exhaust",
+          "name": "Twin Stacks",
+          "icon": "\u25b2",
+          "baseWeight": 30,
+          "basePayout": 380000000,
+          "isJackpot": false
+        },
+        {
+          "id": "bullbar",
+          "name": "Diamond Grille",
+          "icon": "\u25c6",
+          "baseWeight": 21,
+          "basePayout": 950000000,
+          "isJackpot": false
+        },
+        {
+          "id": "platinum_cab",
+          "name": "Mythic Sovereign Rig",
+          "icon": "\u2605",
+          "baseWeight": 9,
+          "basePayout": 3400000000,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "syndicate_black",
+      "name": "Syndicate Black",
+      "tagline": "VIP Black-Foil Vault. Mints Bonus Lucky Stamps!",
+      "act": 5,
+      "cost": 4500000000,
+      "unlockCash": 600000000000,
+      "mechanic": "PickADoor",
+      "spotCount": 3,
+      "difficulty": 8,
+      "xpPerLevel": 135,
+      "maxLevel": 10,
+      "foilColor": "#27272A",
+      "accentColor": "#C084FC",
+      "artKey": "card_syndicate_black",
+      "symbols": [
+        {
+          "id": "audit_seal",
+          "name": "Redacted File",
+          "icon": "\u2716",
+          "baseWeight": 36,
+          "basePayout": 650000000,
+          "isJackpot": false
+        },
+        {
+          "id": "black_chip",
+          "name": "Obsidian Chip",
+          "icon": "\u25c8",
+          "baseWeight": 35,
+          "basePayout": 3200000000,
+          "isJackpot": false
+        },
+        {
+          "id": "velvet_case",
+          "name": "Velvet Briefcase",
+          "icon": "\u25c6",
+          "baseWeight": 21,
+          "basePayout": 7800000000,
+          "isJackpot": false
+        },
+        {
+          "id": "syndicate_stamp",
+          "name": "Syndicate Master Seal",
+          "icon": "\u2605",
+          "baseWeight": 8,
+          "basePayout": 26000000000,
+          "isJackpot": true
+        }
+      ]
+    },
+    {
+      "id": "crown_jewel",
+      "name": "Route 66 Crown Jewel",
+      "tagline": "The One-In-A-Billion Mythic Finale Scratcher.",
+      "act": 6,
+      "cost": 50000000000,
+      "unlockCash": 6500000000000,
+      "mechanic": "GrandFinale",
+      "spotCount": 9,
+      "difficulty": 9,
+      "xpPerLevel": 10,
+      "maxLevel": 10,
+      "foilColor": "#EC4899",
+      "accentColor": "#FDE047",
+      "artKey": "card_crown_jewel",
+      "symbols": [
+        {
+          "id": "highway_shield",
+          "name": "Route 66 Shield",
+          "icon": "\u25c6",
+          "baseWeight": 35,
+          "basePayout": 75000000000,
+          "isJackpot": false
+        },
+        {
+          "id": "neon_coyote",
+          "name": "Astral Coyote",
+          "icon": "\u2726",
+          "baseWeight": 32,
+          "basePayout": 220000000000,
+          "isJackpot": false
+        },
+        {
+          "id": "starlight_pump",
+          "name": "Starlight Pump",
+          "icon": "\u26a1",
+          "baseWeight": 21,
+          "basePayout": 600000000000,
+          "isJackpot": false
+        },
+        {
+          "id": "crown_jackpot",
+          "name": "CROWN OF ROUTE 66",
+          "icon": "\ud83d\udc51",
+          "baseWeight": 12,
+          "basePayout": 2500000000000,
+          "isJackpot": true
+        }
+      ]
+    }
+  ],
+  "coinTiers": [
+    {
+      "tier": 0,
+      "name": "Copper Penny",
+      "cost": 0,
+      "power": 1.0,
+      "color": "#C87D4B",
+      "spriteKey": "coin_copper",
+      "desc": "Slightly sticky from a cupholder."
+    },
+    {
+      "tier": 1,
+      "name": "Silver Quarter",
+      "cost": 300,
+      "power": 2.2,
+      "color": "#CBD5E1",
+      "spriteKey": "coin_silver",
+      "desc": "Crisp 1964 edge. Cuts diner foil like butter."
+    },
+    {
+      "tier": 2,
+      "name": "Gold Half-Dollar",
+      "cost": 12000,
+      "power": 3.8,
+      "color": "#FACC15",
+      "spriteKey": "coin_gold",
+      "desc": "Heavy bullion heft. Slices roller-grill foil cleanly."
+    },
+    {
+      "tier": 3,
+      "name": "Platinum Token",
+      "cost": 450000,
+      "power": 5.5,
+      "color": "#67E8F9",
+      "spriteKey": "coin_platinum",
+      "desc": "Minted in the Velvet Backroom."
+    },
+    {
+      "tier": 4,
+      "name": "Diamond Razor",
+      "cost": 25000000,
+      "power": 7.5,
+      "color": "#E879F9",
+      "spriteKey": "coin_diamond",
+      "desc": "Industrial-grade sparkle. Shreds storm foil."
+    },
+    {
+      "tier": 5,
+      "name": "Laser Coin",
+      "cost": 1800000000,
+      "power": 10.5,
+      "color": "#4ADE80",
+      "spriteKey": "coin_laser",
+      "desc": "Technically illegal in 47 states. Vaporizes mythic foil."
+    }
+  ],
+  "coinSizeCosts": [
+    40,
+    180,
+    900,
+    4500,
+    22000,
+    120000,
+    750000,
+    5000000,
+    40000000,
+    350000000
+  ],
+  "bobbleCosts": [
+    120,
+    650,
+    3200,
+    18000,
+    95000,
+    520000,
+    3000000,
+    18000000,
+    120000000,
+    850000000,
+    6000000000,
+    45000000000
+  ],
+  "tools": {
+    "scissorsCosts": [
+      500,
+      6000,
+      85000,
+      1500000,
+      35000000
+    ],
+    "scissorsBatchSizes": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      12
+    ],
+    "autoScratcherUnlockCost": 4000,
+    "autoSpeedCosts": [
+      8000,
+      35000,
+      160000,
+      850000,
+      4800000,
+      28000000,
+      180000000,
+      1200000000,
+      9000000000,
+      65000000000
+    ],
+    "autoCapacityCosts": [
+      10000,
+      45000,
+      220000,
+      1200000,
+      7000000,
+      42000000,
+      260000000,
+      1800000000,
+      12000000000,
+      80000000000
+    ],
+    "magnetUnlockCost": 75000,
+    "magnetUpgradeCosts": [
+      150000,
+      900000,
+      6000000,
+      45000000,
+      350000000,
+      2800000000,
+      22000000000,
+      160000000000
+    ],
+    "stickerPackBaseCost": 15000
+  },
+  "stickers": [
+    {
+      "id": "stk_airfreshener",
+      "name": "Pine Tree Holo",
+      "bonusType": "payout",
+      "bonusValue": 0.15,
+      "flavor": "Smells like 1997 victory."
+    },
+    {
+      "id": "stk_hotdog",
+      "name": "Eternal Taquito",
+      "bonusType": "payout",
+      "bonusValue": 0.18,
+      "flavor": "Still warm."
+    },
+    {
+      "id": "stk_mudflap",
+      "name": "Chrome Mudflap",
+      "bonusType": "speed",
+      "bonusValue": 0.15,
+      "flavor": "Aerodynamic coin drag."
+    },
+    {
+      "id": "stk_coyote",
+      "name": "Neon Coyote",
+      "bonusType": "luck",
+      "bonusValue": 0.03,
+      "flavor": "Howls at jackpots."
+    },
+    {
+      "id": "stk_slushie",
+      "name": "Blue Razz Slush",
+      "bonusType": "xp",
+      "bonusValue": 0.25,
+      "flavor": "Brain freeze = focus."
+    },
+    {
+      "id": "stk_dice",
+      "name": "Fuzzy Mirror Dice",
+      "bonusType": "luck",
+      "bonusValue": 0.04,
+      "flavor": "Guaranteed legal."
+    },
+    {
+      "id": "stk_pump66",
+      "name": "Route 66 Shield",
+      "bonusType": "payout",
+      "bonusValue": 0.25,
+      "flavor": "The Mother Road provides."
+    },
+    {
+      "id": "stk_vinnie",
+      "name": "Vinnie's Lucky Nickel",
+      "bonusType": "discount",
+      "bonusValue": 0.08,
+      "flavor": "Don't ask where he got it."
+    },
+    {
+      "id": "stk_brenda",
+      "name": "Brenda's Bingo Dauber",
+      "bonusType": "payout",
+      "bonusValue": 0.28,
+      "flavor": "Triple-inked perfection."
+    },
+    {
+      "id": "stk_sterling",
+      "name": "Audit Stamp (Void)",
+      "bonusType": "stamps",
+      "bonusValue": 0.25,
+      "flavor": "Stamped 'APPROVED' in crayon."
+    },
+    {
+      "id": "stk_alien",
+      "name": "Roswell Rest Stop",
+      "bonusType": "speed",
+      "bonusValue": 0.25,
+      "flavor": "Out of this world foil."
+    },
+    {
+      "id": "stk_crown",
+      "name": "Midnight Crown Foil",
+      "bonusType": "payout",
+      "bonusValue": 0.5,
+      "flavor": "Shimmering holographic legend."
+    }
+  ],
+  "almanacNodes": [
+    {
+      "id": "good_eye",
+      "name": "Good Eye",
+      "branch": "Luck",
+      "maxLevel": 4,
+      "baseCost": 1,
+      "costStep": 1,
+      "requires": "",
+      "effect": "payout_all",
+      "valuePerLevel": 0.3,
+      "desc": "+30% payout on ALL scratch tickets per level."
+    },
+    {
+      "id": "no_dud",
+      "name": "Silver Lining",
+      "branch": "Luck",
+      "maxLevel": 4,
+      "baseCost": 2,
+      "costStep": 2,
+      "requires": "good_eye",
+      "effect": "payout_nonjackpot",
+      "valuePerLevel": 0.35,
+      "desc": "+35% payout on non-jackpot wins per level."
+    },
+    {
+      "id": "jackpot_magnet",
+      "name": "Jackpot Magnet",
+      "branch": "Luck",
+      "maxLevel": 3,
+      "baseCost": 4,
+      "costStep": 3,
+      "requires": "no_dud",
+      "effect": "jackpot_odds",
+      "valuePerLevel": 0.025,
+      "desc": "+2.5% extra jackpot probability per level."
+    },
+    {
+      "id": "golden_foil",
+      "name": "Golden Foil",
+      "branch": "Luck",
+      "maxLevel": 3,
+      "baseCost": 6,
+      "costStep": 4,
+      "requires": "jackpot_magnet",
+      "effect": "foil_crit",
+      "valuePerLevel": 0.08,
+      "desc": "+8% chance any ticket spawns as 3x HOLO FOIL."
+    },
+    {
+      "id": "night_crew",
+      "name": "Night Shift Crew",
+      "branch": "Automation",
+      "maxLevel": 1,
+      "baseCost": 2,
+      "costStep": 0,
+      "requires": "",
+      "effect": "start_auto",
+      "valuePerLevel": 1.0,
+      "desc": "Start every shift with the Auto-Scratcher already unlocked!"
+    },
+    {
+      "id": "turbo_rollers",
+      "name": "Turbo Rollers",
+      "branch": "Automation",
+      "maxLevel": 4,
+      "baseCost": 2,
+      "costStep": 2,
+      "requires": "night_crew",
+      "effect": "auto_speed",
+      "valuePerLevel": 0.4,
+      "desc": "+40% Auto-Scratcher speed per level."
+    },
+    {
+      "id": "jumbo_hopper",
+      "name": "Jumbo Hopper",
+      "branch": "Automation",
+      "maxLevel": 4,
+      "baseCost": 3,
+      "costStep": 2,
+      "requires": "night_crew",
+      "effect": "auto_capacity",
+      "valuePerLevel": 4.0,
+      "desc": "+4 Auto-Scratcher ticket capacity per level."
+    },
+    {
+      "id": "auto_magnet",
+      "name": "Auto-Magnet Pulse",
+      "branch": "Automation",
+      "maxLevel": 2,
+      "baseCost": 5,
+      "costStep": 5,
+      "requires": "turbo_rollers",
+      "effect": "auto_magnet",
+      "valuePerLevel": 1.0,
+      "desc": "Magnetic Vacuum auto-pulses every 12s (6s at Lv2)."
+    },
+    {
+      "id": "heirloom_coin",
+      "name": "Heirloom Quarter",
+      "branch": "Coin",
+      "maxLevel": 2,
+      "baseCost": 2,
+      "costStep": 3,
+      "requires": "",
+      "effect": "start_coin",
+      "valuePerLevel": 1.0,
+      "desc": "Start each shift with Silver Quarter (Gold Half-Dollar at Lv2)."
+    },
+    {
+      "id": "wide_swipe",
+      "name": "Wide Swipe",
+      "branch": "Coin",
+      "maxLevel": 3,
+      "baseCost": 2,
+      "costStep": 2,
+      "requires": "heirloom_coin",
+      "effect": "coin_size",
+      "valuePerLevel": 0.25,
+      "desc": "+25% Coin Scratch Radius permanently."
+    },
+    {
+      "id": "laser_edge",
+      "name": "Serrated Edge",
+      "branch": "Coin",
+      "maxLevel": 3,
+      "baseCost": 4,
+      "costStep": 3,
+      "requires": "wide_swipe",
+      "effect": "diff_reduce",
+      "valuePerLevel": 1.0,
+      "desc": "-1 Foil Difficulty on every scratch card per level."
+    },
+    {
+      "id": "strip_master",
+      "name": "Strip Master",
+      "branch": "Coin",
+      "maxLevel": 2,
+      "baseCost": 3,
+      "costStep": 4,
+      "requires": "heirloom_coin",
+      "effect": "start_scissors",
+      "valuePerLevel": 1.0,
+      "desc": "Start each shift with Strip Scissors unlocked (+1 Lv per level)."
+    },
+    {
+      "id": "sal_discount",
+      "name": "Regular's Discount",
+      "branch": "Mogul",
+      "maxLevel": 3,
+      "baseCost": 2,
+      "costStep": 2,
+      "requires": "",
+      "effect": "ticket_discount",
+      "valuePerLevel": 0.12,
+      "desc": "-12% cost on all scratch tickets per level."
+    },
+    {
+      "id": "fast_mastery",
+      "name": "Scratch Savant",
+      "branch": "Mogul",
+      "maxLevel": 3,
+      "baseCost": 2,
+      "costStep": 2,
+      "requires": "sal_discount",
+      "effect": "xp_mult",
+      "valuePerLevel": 0.55,
+      "desc": "+55% ticket mastery XP gain per level."
+    },
+    {
+      "id": "bobble_blessing",
+      "name": "Coyote Shrine",
+      "branch": "Mogul",
+      "maxLevel": 3,
+      "baseCost": 4,
+      "costStep": 3,
+      "requires": "fast_mastery",
+      "effect": "bobble_mult",
+      "valuePerLevel": 0.45,
+      "desc": "+45% multiplier power from Lucky Bobble-Coyote."
+    },
+    {
+      "id": "syndicate_override",
+      "name": "Syndicate Override",
+      "branch": "Mogul",
+      "maxLevel": 3,
+      "baseCost": 6,
+      "costStep": 5,
+      "requires": "bobble_blessing",
+      "effect": "stamp_mult",
+      "valuePerLevel": 0.75,
+      "desc": "+75% Lucky Stamps earned & +50% Crown Jewel payout!"
+    }
+  ],
+  "storyActs": [
+    {
+      "act": 1,
+      "title": "Act I: Broke on Exit 49",
+      "objective": "Earn $9,000 lifetime & reach Mastery Lv 2 on Diesel Dash to pay off the tow truck!",
+      "targetLifetimeCash": 9000,
+      "requiredCardId": "diesel_dash",
+      "requiredCardLevel": 2,
+      "requiredShifts": 0,
+      "stationUpgradeName": "Flickering Neon Fixed",
+      "introDialogue": [
+        {
+          "speaker": "Sal",
+          "portrait": "sal",
+          "text": "Whoa there, midnight wanderer. Heard your muffler scream from three miles down Route 66. Welcome to Sal's Midnight Fuel & Mart."
+        },
+        {
+          "speaker": "Player",
+          "portrait": "player",
+          "text": "My tank's bone dry, my tow bill is $14,000, and I've got twelve crumpled dollars to my name."
+        },
+        {
+          "speaker": "Sal",
+          "portrait": "sal",
+          "text": "Twelve bucks? You're in luck\u2014either that buys half a stale taquito, or you step up to my scratch-off counter and test the Highway Gods."
+        },
+        {
+          "speaker": "Sal",
+          "portrait": "sal",
+          "text": "Walk right up to the counter (or hit TAB / RB anytime). And if you ever go dead broke, rattle my Tip Jar on the desk\u2014I won't tell corporate."
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "title": "Act II: Night Shift Regular",
+      "objective": "Reach $2,800,000 lifetime & Mastery Lv 3 on Neon Arcade to save Sal's station!",
+      "targetLifetimeCash": 2800000,
+      "requiredCardId": "neon_arcade",
+      "requiredCardLevel": 3,
+      "requiredShifts": 0,
+      "stationUpgradeName": "Deluxe Neon & Roller Grill Lounge",
+      "introDialogue": [
+        {
+          "speaker": "Sal",
+          "portrait": "sal",
+          "text": "Well I'll be\u2014you paid off the tow truck AND tipped in copper foil dust! Hold on, Brenda just waltzed in."
+        },
+        {
+          "speaker": "Brenda",
+          "portrait": "brenda",
+          "text": "Honey, I smelled fresh jackpot ink from the bingo hall! You've got the magic thumb. Try the Roller Grill Riches\u2014just dodge that 2003 mystery dog."
+        },
+        {
+          "speaker": "Sal",
+          "portrait": "sal",
+          "text": "Bad news though... MegaCorp wants $950K in back-lease fees by sunrise or they bulldoze this place into a parking lot."
+        },
+        {
+          "speaker": "Coyote",
+          "portrait": "coyote",
+          "text": "*Bobblehead creaks mysteriously* ...Keep scratching, traveler. Buy the Auto-Scratcher in Tools. Fortune favors the caffeinated."
+        }
+      ]
+    },
+    {
+      "act": 3,
+      "title": "Act III: The Velvet Backroom",
+      "objective": "Reach $420M lifetime, perform 1 Shift Change, & reach Lv 4 on Midnight Express!",
+      "targetLifetimeCash": 420000000,
+      "requiredCardId": "midnight_express",
+      "requiredCardLevel": 4,
+      "requiredShifts": 1,
+      "stationUpgradeName": "Velvet Backroom & Arcade Annex",
+      "introDialogue": [
+        {
+          "speaker": "Sal",
+          "portrait": "sal",
+          "text": "You actually wired MegaCorp $950,000 in crumpled twenties! The neon's glowing so bright pilots think we're an airport!"
+        },
+        {
+          "speaker": "Vinnie",
+          "portrait": "vinnie",
+          "text": "Psst. Kid. Name's Vinnie 'Two-Coins'. Sal told me you've got heat. Welcome to the Velvet Backroom\u2014home of the Coyote Vault and Midnight Express."
+        },
+        {
+          "speaker": "Vinnie",
+          "portrait": "vinnie",
+          "text": "And here's the secret: once you stack millions, open the Almanac of Fortune. Trigger a Shift Change to bank permanent Lucky Stamps. You reset the register, keep your soul, and come back 10x deadlier."
+        }
+      ]
+    },
+    {
+      "act": 4,
+      "title": "Act IV: Federal Audit",
+      "objective": "Hit $55B lifetime, complete 2 Shift Changes, & master Highway Heist to Lv 7!",
+      "targetLifetimeCash": 55000000000,
+      "requiredCardId": "highway_heist",
+      "requiredCardLevel": 7,
+      "requiredShifts": 2,
+      "stationUpgradeName": "Armored VIP Counting Room",
+      "introDialogue": [
+        {
+          "speaker": "Sterling",
+          "portrait": "sterling",
+          "text": "Freeze! Inspector Sterling, State Lottery Audit Bureau. Our satellite detected a Category-5 foil cloud above Exit 49."
+        },
+        {
+          "speaker": "Sal",
+          "portrait": "sal",
+          "text": "Relax, Inspector\u2014want a 4-day-old taquito? Everything here is 100% statistically improbable and legally hilarious."
+        },
+        {
+          "speaker": "Sterling",
+          "portrait": "sterling",
+          "text": "Nobody beats Tornado Alley AND Highway Heist on a single shift! I'm raising foil security\u2014let's see you hit $5 Billion cleanly!"
+        }
+      ]
+    },
+    {
+      "act": 5,
+      "title": "Act V: Buying the Franchise",
+      "objective": "Amass $6.5T lifetime, complete 3 Shift Changes, & master Syndicate Black to Lv 8!",
+      "targetLifetimeCash": 6500000000000,
+      "requiredCardId": "syndicate_black",
+      "requiredCardLevel": 8,
+      "requiredShifts": 3,
+      "stationUpgradeName": "Route 66 Neon Palace",
+      "introDialogue": [
+        {
+          "speaker": "Brenda",
+          "portrait": "brenda",
+          "text": "Sweet mother of bingo! Inspector Sterling just fainted into the Nacho Cheese dispenser!"
+        },
+        {
+          "speaker": "Vinnie",
+          "portrait": "vinnie",
+          "text": "Kid, you just bought out the entire highway franchise. Look at the dispenser\u2014Syndicate Black cards are unlocked. Those babies mint Lucky Stamps like crazy."
+        },
+        {
+          "speaker": "Coyote",
+          "portrait": "coyote",
+          "text": "*Eyes blaze electric cyan* ...One legend remains on Route 66. The $15 Billion Crown Jewel ticket. Reach $400 Billion total fortune to break its glass case."
+        }
+      ]
+    },
+    {
+      "act": 6,
+      "title": "Act VI: The One-In-A-Billion Ticket",
+      "objective": "Win 25 Route 66 Crown Jewel scratchers to shatter all 5 Syndicate Vault Locks & claim the Crown!",
+      "targetLifetimeCash": 25000000000000,
+      "requiredCardId": "crown_jewel",
+      "requiredCardLevel": 0,
+      "requiredShifts": 3,
+      "stationUpgradeName": "Sovereign Crown Vault",
+      "introDialogue": [
+        {
+          "speaker": "Sal",
+          "portrait": "sal",
+          "text": "I've worked this counter twenty-eight years and never once unlocked the top velvet drawer... Until tonight."
+        },
+        {
+          "speaker": "Sterling",
+          "portrait": "sterling",
+          "text": "The Route 66 Crown Jewel?! That ticket has nine diamond-sealed zones! If you scratch a win on that, you practically own the State Lottery!"
+        },
+        {
+          "speaker": "Coyote",
+          "portrait": "coyote",
+          "text": "Grip your Laser Coin, legend. One last scratch for all the neon on the Mother Road."
+        }
+      ]
+    }
+  ],
+  "victoryDialogue": [
+    {
+      "speaker": "Sal",
+      "portrait": "sal",
+      "text": "UNBELIEVABLE!! YOU ACTUALLY SCRATCHED THE CROWN OF ROUTE 66!! Look at the register\u2014it just melted into solid gold!"
+    },
+    {
+      "speaker": "Brenda",
+      "portrait": "brenda",
+      "text": "I'm framing that ticket right above the slurpee machine! You're an absolute gas station deity!"
+    },
+    {
+      "speaker": "Vinnie",
+      "portrait": "vinnie",
+      "text": "Hats off, boss. Two coins ain't got nothing on you. The Velvet Backroom is officially yours."
+    },
+    {
+      "speaker": "Sterling",
+      "portrait": "sterling",
+      "text": "I quit the Audit Bureau. Sal, are you hiring for the Tuesday night shift?"
+    },
+    {
+      "speaker": "Coyote",
+      "portrait": "coyote",
+      "text": "From twelve crumpled bucks to the Sovereign of Route 66. Endless High-Roller Mode is now unlocked\u2014keep scratching as long as the neon hums!"
+    }
+  ],
+  "funnyBarks": {
+    "welcome": [
+      "Ding-dong! Fresh victim\u2014I mean valued customer!",
+      "Coffee's fresh! Well, fresh-ish. It's from Tuesday.",
+      "Pump 3's haunted again, better stay inside and scratch.",
+      "Buy ten scratchers, get zero free. That's the Sal guarantee.",
+      "Watch your step by the slushie puddle\u2014blue raspberry never washes out."
+    ],
+    "win_small": [
+      "Hey, that covers half a Slim Jim!",
+      "Nice! Don't spend it all on wiper fluid.",
+      "Ooh, shiny! The foil dust is doing its job.",
+      "Look at you, high roller of Exit 49!",
+      "Brenda's jealous already. Keep scratching!"
+    ],
+    "win_big": [
+      "WHOA!! CALL THE PRESS\u2014OR AT LEAST MY COUSIN VINNIE!",
+      "MY REGISTER IS SMOKING! STOP BEING SO LUCKY!",
+      "BIG PRIZE! Someone guard the taquitos, we're celebrating!",
+      "That sound? That's the sound of MegaCorp crying.",
+      "HOT DIGGITY ROLLER DOG! WHAT A PULL!"
+    ],
+    "win_mega": [
+      "MEGA PRIZE!! THE FLUORESCENT LIGHTS JUST EXPLODED WITH JOY!",
+      "INSPECTOR STERLING JUST SPILLED HIS COFFEE IN THREE COUNTIES!",
+      "LEGENDARY!! WE'RE RENAMING ROUTE 66 AFTER YOU!",
+      "THAT'S ILLEGALLY LUCKY! MY BOBBLE-COYOTE IS LEVITATING!"
+    ],
+    "lose": [
+      "Oof. At least the foil smelled nice.",
+      "Happens to the best of us. Try rubbing it counter-clockwise.",
+      "That card was a decoy. The NEXT one's the winner. Probably.",
+      "Bummer! Want a free napkin to wipe away the silver dust?",
+      "Hey, zero dollars is still more than what my ex left me."
+    ],
+    "broke": [
+      "Broke again? Shake my Tip Jar on the left\u2014spare change never sleeps.",
+      "Empty pockets! Hit the Penny Tip Jar for a free hustle.",
+      "Don't sweat it, kid. Even millionaires started at Sal's Tip Jar."
+    ],
+    "hotdog_inspect": [
+      "Roller #3's hot dog has achieved legal voting age.",
+      "Legend says if you eat the green taquito, you can see through scratch foil.",
+      "The sneeze guard isn't to protect the hot dogs. It's to protect YOU."
+    ],
+    "cooler_inspect": [
+      "Midnight Fizz: 400% daily neon, 0% regrets.",
+      "Sal's Cold Brew: Technically classified as diesel additive.",
+      "Diet Quantum Cola\u2014tastes like winning $50 on a $5 card."
+    ],
+    "coyote_quotes": [
+      "More foil... I can almost feel the asphalt beneath my paws...",
+      "Keep scratching... the desert remembers every copper coin.",
+      "Yesss... the shimmer of metallic dust feeds my neon aura...",
+      "You're unstoppable tonight, highway wanderer.",
+      "Shift Change awaits when the millions pile high..."
+    ]
+  }
+}

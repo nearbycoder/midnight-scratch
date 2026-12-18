@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIDNIGHT SCRATCH: Route 66 Fuel &amp; Fortune — Official Indie Game</title>
+  <meta name="description" content="Walk into Sal's 24-Hour Route 66 Gas Station with $12 and scratch your way to $50 Billion. 12 original cards, 6 mechanics, 3-hour 6-Act story, Unity 7 on macOS, Windows, Linux, Android & iOS." />
+  <style>
+    :root {
+      --bg-deep: #070d14;
+      --felt: #0d2b22;
+      --panel: #0e1822;
+      --gold: #ffd133;
+      --pink: #ff3db4;
+      --cyan: #38e8fa;
+      --green: #53ff9a;
+      --cream: #f4eed8;
+      --muted: #9db2c4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(255,61,180,0.16), transparent 42%),
+        radial-gradient(circle at 82% 10%, rgba(56,232,250,0.14), transparent 42%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 24px),
+        var(--bg-deep);
+      color: var(--cream);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Neon Nav */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 5vw;
+      background: rgba(7, 13, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(56,232,250,0.35);
+    }
+    .brand {
+      font-weight: 900; font-size: 1.2rem; letter-spacing: 2px;
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(255,209,51,0.55);
+    }
+    .brand span { color: var(--pink); }
+    .nav-links { display: flex; gap: 22px; font-weight: 700; font-size: 0.92rem; }
+    .nav-links a:hover { color: var(--cyan); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 26px; border-radius: 10px; font-weight: 900; letter-spacing: 0.7px;
+      cursor: pointer; border: 2px solid transparent; transition: transform .15s, box-shadow .15s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd133, #ff9900); color: #120d05;
+      box-shadow: 0 0 24px rgba(255,209,51,0.45);
+    }
+    .btn-pink {
+      background: linear-gradient(135deg, #ff3db4, #9b2cff); color: #fff;
+      border-color: var(--gold);
+      box-shadow: 0 0 24px rgba(255,61,180,0.45);
+    }
+    .btn-cyan {
+      background: rgba(14, 28, 38, 0.9); color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    section { padding: 72px 5vw; max-width: 1340px; margin: 0 auto; }
+    .sec-title {
+      font-size: clamp(1.9rem, 3.6vw, 2.9rem); font-weight: 900; letter-spacing: 1px;
+      color: var(--gold); text-align: center; margin-bottom: 10px;
+      text-shadow: 0 0 22px rgba(255,209,51,0.35);
+    }
+    .sec-sub { text-align: center; color: var(--muted); max-width: 720px; margin: 0 auto 42px; font-size: 1.08rem; }
+
+    /* Hero */
+    .hero {
+      padding-top: 44px; padding-bottom: 52px;
+      display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 40px; align-items: center;
+    }
+    @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } .nav-links { display: none; } }
+    .pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(83,255,154,0.12); border: 1.5px solid var(--green);
+      color: var(--green); font-weight: 800; font-size: 0.82rem; letter-spacing: 1.2px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2.6rem, 5.2vw, 4.4rem); font-weight: 900; line-height: 1.04;
+      color: var(--gold);
+      text-shadow: 4px 4px 0 #ff2d9b, 0 0 32px rgba(255,61,180,0.5);
+      margin-bottom: 16px;
+    }
+    .hero p { font-size: 1.14rem; color: var(--cream); opacity: 0.92; margin-bottom: 26px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      background: rgba(14,24,34,0.85); border: 1.5px solid rgba(56,232,250,0.35);
+      border-radius: 14px; padding: 14px;
+    }
+    .stat-box { text-align: center; }
+    .stat-box strong { display: block; font-size: 1.35rem; color: var(--cyan); }
+    .stat-box span { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+
+    .trailer-frame {
+      position: relative; border-radius: 18px; overflow: hidden;
+      border: 3px solid var(--pink);
+      box-shadow: 0 0 42px rgba(255,61,180,0.35), 0 18px 48px rgba(0,0,0,0.65);
+      background: #000;
+    }
+    .trailer-frame video { width: 100%; display: block; aspect-ratio: 16/9; }
+    .trailer-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(7,13,20,0.85); border: 1.5px solid var(--gold);
+      color: var(--gold); font-size: 0.78rem; font-weight: 900; padding: 5px 12px; border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Interactive Mini Scratcher */
+    .demo-band {
+      background:
+        radial-gradient(circle at center, rgba(20,88,64,0.65), rgba(8,26,20,0.95)),
+        var(--felt);
+      border-top: 3px solid var(--gold); border-bottom: 3px solid var(--gold);
+      max-width: 100%;
+    }
+    .demo-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 340px 1fr; gap: 38px; align-items: center;
+    }
+    @media (max-width: 820px) { .demo-inner { grid-template-columns: 1fr; justify-items: center; } }
+    .mini-card {
+      width: 320px; border-radius: 16px; overflow: hidden;
+      background: linear-gradient(160deg, #1b4332, #0d261c);
+      border: 4px solid var(--gold); box-shadow: 0 14px 40px rgba(0,0,0,0.65);
+      padding: 14px; text-align: center; user-select: none;
+    }
+    .mini-card h3 { color: var(--gold); letter-spacing: 1.5px; font-size: 1.25rem; }
+    .mini-card small { color: var(--cyan); font-weight: 700; display: block; margin-bottom: 10px; }
+    .scratch-wrap {
+      position: relative; width: 284px; height: 170px; margin: 0 auto;
+      border-radius: 10px; overflow: hidden; border: 3px solid #cbd5e1;
+      background: #101822;
+    }
+    .scratch-prizes {
+      position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 6px; padding: 10px; align-items: center;
+    }
+    .prize-cell {
+      height: 100%; border-radius: 8px; background: #1c2938; border: 2px solid rgba(255,209,51,0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; color: var(--gold);
+    }
+    .prize-cell .ic { font-size: 2.1rem; }
+    .prize-cell .nm { font-size: 0.72rem; color: var(--cream); }
+    #foilCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+    .demo-result {
+      margin-top: 10px; min-height: 28px; font-weight: 900; color: var(--green); font-size: 1.05rem;
+    }
+
+    /* Screenshots Gallery */
+    .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .shot-card {
+      background: var(--panel); border: 2px solid rgba(56,232,250,0.3); border-radius: 14px; overflow: hidden;
+      transition: transform .18s, border-color .18s;
+    }
+    .shot-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+    .shot-card img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+    .shot-card figcaption { padding: 12px 16px; font-size: 0.92rem; color: var(--cream); }
+    .shot-card figcaption strong { color: var(--gold); display: block; margin-bottom: 2px; }
+
+    /* 12 Cards Gallery */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+    .card-tile {
+      background: var(--panel); border-radius: 14px; overflow: hidden;
+      border: 2px solid rgba(255,209,51,0.3); text-align: center; padding-bottom: 12px;
+      transition: transform .18s, box-shadow .18s;
+    }
+    .card-tile:hover { transform: translateY(-6px) rotate(-0.8deg); box-shadow: 0 12px 28px rgba(255,61,180,0.3); border-color: var(--pink); }
+    .card-tile img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
+    .card-tile h4 { margin: 10px 8px 3px; color: var(--gold); font-size: 0.98rem; }
+    .card-tile .mech {
+      display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 2px 8px;
+      border-radius: 999px; background: rgba(56,232,250,0.16); color: var(--cyan); margin-bottom: 4px;
+    }
+    .card-tile p { font-size: 0.78rem; color: var(--muted); padding: 0 10px; }
+
+    /* Cast */
+    .cast-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .cast-card {
+      background: var(--panel); border: 2px solid rgba(83,255,154,0.3); border-radius: 16px;
+      padding: 18px; text-align: center;
+    }
+    .cast-card img {
+      width: 132px; height: 132px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--gold); margin-bottom: 12px;
+    }
+    .cast-card h4 { color: var(--gold); font-size: 1.12rem; }
+    .cast-card .role { color: var(--cyan); font-size: 0.82rem; font-weight: 800; margin-bottom: 8px; }
+    .cast-card blockquote { font-style: italic; font-size: 0.88rem; color: var(--cream); opacity: 0.9; }
+
+    /* Controls & Story */
+    .controls-split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 30px; align-items: center; }
+    @media (max-width: 880px) { .controls-split { grid-template-columns: 1fr; } }
+    .controls-split img { width: 100%; border-radius: 16px; border: 2px solid var(--cyan); }
+    .ctrl-list { list-style: none; display: grid; gap: 12px; }
+    .ctrl-list li {
+      background: var(--panel); border-left: 4px solid var(--pink);
+      padding: 14px 16px; border-radius: 10px;
+    }
+    .ctrl-list strong { color: var(--gold); display: block; margin-bottom: 2px; }
+
+    .acts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .act-card {
+      background: var(--panel); border: 2px solid rgba(255,61,180,0.32);
+      border-radius: 14px; padding: 18px;
+    }
+    .act-card span { color: var(--pink); font-weight: 900; font-size: 0.8rem; letter-spacing: 1px; }
+    .act-card h4 { color: var(--gold); font-size: 1.15rem; margin: 4px 0 6px; }
+    .act-card p { color: var(--muted); font-size: 0.92rem; }
+
+    /* Downloads */
+    .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+    .dl-card {
+      background: linear-gradient(160deg, rgba(16,32,46,0.96), rgba(10,18,28,0.98));
+      border: 2px solid var(--cyan); border-radius: 16px; padding: 22px; text-align: center;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .dl-card .plat { font-size: 1.35rem; font-weight: 900; color: var(--gold); }
+    .dl-card .meta { font-size: 0.84rem; color: var(--muted); }
+
+    footer {
+      text-align: center; padding: 36px 5vw; border-top: 2px solid rgba(255,209,51,0.25);
+      color: var(--muted); font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">MIDNIGHT <span>SCRATCH</span></div>
+  <div class="nav-links">
+    <a href="#demo">Try Scratching</a>
+    <a href="#gameplay">Gameplay</a>
+    <a href="#cards">12 Cards</a>
+    <a href="#cast">Cast</a>
+    <a href="#story">3-Hr Story</a>
+    <a href="#controls">Controls</a>
+  </div>
+  <a class="btn btn-gold" href="#download" style="padding:9px 18px;font-size:0.86rem;">DOWNLOAD FREE</a>
+</nav>
+
+<section class="hero">
+  <div>
+    <div class="pill">★ BUILT IN UNITY 7 • 100% ORIGINAL ART, BLENDER 3D &amp; AUDIO</div>
+    <h1>MIDNIGHT SCRATCH</h1>
+    <p>
+      Your car dies on <strong>Route 66 Exit 49</strong> with twelve crumpled dollars in your pocket.
+      Walk into <strong>Sal's 24-Hour Midnight Fuel &amp; Mart</strong>, buy scratch-off lottery tickets,
+      rub off real metallic foil, upgrade from a sticky Copper Penny to an illegal Laser Coin, automate
+      your empire, and beat a hilarious <strong>3-hour, 6-Act storyline</strong>!
+    </p>
+    <div class="hero-ctas">
+      <a class="btn btn-gold" href="#download">⬇ DOWNLOAD (ALL 5 PLATFORMS)</a>
+      <a class="btn btn-pink" href="#demo">✦ SCRATCH A FREE CARD NOW</a>
+      <a class="btn btn-cyan" href="https://github.com/nearbycoder/midnight-scratch" target="_blank">★ VIEW SOURCE ON GITHUB</a>
+    </div>
+    <div class="stats-strip">
+      <div class="stat-box"><strong>12</strong><span>Original Cards</span></div>
+      <div class="stat-box"><strong>6 Acts</strong><span>~3-Hr Campaign</span></div>
+      <div class="stat-box"><strong>16</strong><span>Almanac Perks</span></div>
+      <div class="stat-box"><strong>5 OS</strong><span>Cross-Platform</span></div>
+    </div>
+  </div>
+  <div class="trailer-frame">
+    <div class="trailer-badge">▶ OFFICIAL GAMEPLAY TRAILER (44s)</div>
+    <video controls playsinline preload="metadata" poster="assets/hero_3d_sign.png">
+      <source src="assets/trailer.mp4" type="video/mp4" />
+    </video>
+  </div>
+</section>
+
+<section id="demo" class="demo-band">
+  <div class="demo-inner">
+    <div class="mini-card">
+      <h3>LUCKY PENNY PROMO</h3>
+      <small>DRAG MOUSE OR FINGER TO SCRATCH FOIL!</small>
+      <div class="scratch-wrap">
+        <div class="scratch-prizes" id="prizeGrid"></div>
+        <canvas id="foilCanvas" width="284" height="170"></canvas>
+      </div>
+      <div class="demo-result" id="demoResult">Match 2 symbols to WIN!</div>
+      <button class="btn btn-gold" id="newCardBtn" style="margin-top:10px;width:100%;padding:9px 14px;font-size:0.86rem;">FRESH TICKET ($5)</button>
+    </div>
+    <div>
+      <div class="pill" style="margin-bottom:12px;">TACTILE FOIL PHYSICS</div>
+      <h2 style="font-size:2.2rem;color:var(--gold);margin-bottom:12px;">Feel Every Metallic Shaving.</h2>
+      <p style="font-size:1.06rem;color:var(--cream);margin-bottom:18px;">
+        In <strong>Midnight Scratch</strong>, every ticket features real pixel-mask metallic foil that responds to
+        your <strong>Coin Size</strong> and <strong>Coin Material</strong> (Copper Penny → Silver Quarter →
+        Gold Half-Dollar → Platinum Token → Diamond Razor → Laser Coin). Clear a zone to pop it open with
+        sparkle flakes, haptic rumble, and hilarious reactions from Sal!
+      </p>
+      <p style="color:var(--cyan);font-weight:700;" id="salQuote">
+        SAL: "Go ahead, rub the foil right there. First one's on the house—don't tell MegaCorp."
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="gameplay">
+  <h2 class="sec-title">REAL UNITY 7 GAMEPLAY</h2>
+  <p class="sec-sub">Captured straight from our live Unity 7 engine running custom 2D illustrations, Blender 5.3 stylized props, and our neon pocket-pager UI.</p>
+  <div class="shot-grid">
+    <figure class="shot-card">
+      <img src="assets/screenshots/02_gas_station_dialogue.png" alt="Walk into Sal's Midnight Fuel & Mart" />
+      <figcaption><strong>Walk Into Sal's 24-Hr Gas Station</strong>Hear the automatic door chime, inspect the 2003 roller grill, and banter with Sal.</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/screenshots/03_gas_station_floor.png" alt="Explore the evolving gas station floor" />
+      <figcaption><strong>Evolving Cast &amp; Station Renovations</strong>Brenda, Vinnie Two-Coins &amp; Inspector Sterling arrive as Sal's upgrades across all 6 Acts.</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/screenshots/04_counter_fresh_card.png" alt="Tactile scratch counter tabletop" />
+      <figcaption><strong>Tactile Counter &amp; Live Paytables</strong>Inspect live % odds, level up card mastery, rattle Sal's Tip Jar, and pet your Lucky Bobble-Coyote.</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/screenshots/05_counter_big_prize.png" alt="Big Prize celebration and automation" />
+      <figcaption><strong>Big Prizes &amp; Counter Automation</strong>Chain Strip Scissors, Auto-Scratcher Hoppers, and Magnetic Ticket Vacuums for massive payouts.</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/screenshots/06_almanac_skill_book.png" alt="Almanac of Fortune Skill Tree" />
+      <figcaption><strong>Almanac of Fortune Prestige Tree</strong>Trigger Shift Changes to earn Lucky Stamps and unlock 16 permanent upgrades across 4 branches.</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/screenshots/07_settings_xbox_controls.png" alt="Sal's Pocket Pager Settings and Xbox Controller Diagram" />
+      <figcaption><strong>Sal's Pocket Pager Settings &amp; Xbox Layout</strong>Full Graphics Fidelity, Audio Mixer, Accessibility, and seamless KB/M, Xbox Gamepad &amp; Touch hot-swap.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="cards">
+  <h2 class="sec-title">12 ORIGINAL SCRATCH-OFF DESIGNS</h2>
+  <p class="sec-sub">Six distinct scratch-off mechanics escalating from a $5 gas-station penny pull to the $50 Billion Route 66 Crown Jewel.</p>
+  <div class="cards-grid">
+    <div class="card-tile"><img src="assets/card_lucky_penny.jpg" alt="Lucky Penny"><h4>Lucky Penny</h4><span class="mech">MATCH 2 • $5</span><p>Found heads-up by Pump 4. Mostly clean.</p></div>
+    <div class="card-tile"><img src="assets/card_roadside_diner.jpg" alt="Roadside Diner"><h4>Roadside Diner</h4><span class="mech">MATCH 3 • $25</span><p>All-you-can-scratch flapjacks &amp; bottomless joe.</p></div>
+    <div class="card-tile"><img src="assets/card_diesel_dash.jpg" alt="Diesel Dash"><h4>Diesel Dash</h4><span class="mech">MATCH 3 • $150</span><p>18 wheels of pure highway dopamine.</p></div>
+    <div class="card-tile"><img src="assets/card_roller_grill.jpg" alt="Roller Grill Riches"><h4>Roller Grill Riches</h4><span class="mech">ADD/SUB • $1.2K</span><p>Rotating since 2003. Dodge the mystery meat!</p></div>
+    <div class="card-tile"><img src="assets/card_neon_arcade.jpg" alt="Neon Arcade"><h4>Neon Arcade</h4><span class="mech">2X WILDS • $10K</span><p>Quarter-munching neon jackpots &amp; wild stars.</p></div>
+    <div class="card-tile"><img src="assets/card_coyote_vault.jpg" alt="Coyote Vault"><h4>Coyote Vault</h4><span class="mech">PICK-A-SAFE • $85K</span><p>Crack 1 of 3 desert safes for explosive wins.</p></div>
+    <div class="card-tile"><img src="assets/card_midnight_express.jpg" alt="Midnight Express"><h4>Midnight Express</h4><span class="mech">3x3 BINGO • $750K</span><p>Every horizontal, vertical &amp; diagonal line stacks!</p></div>
+    <div class="card-tile"><img src="assets/card_tornado_alley.jpg" alt="Tornado Alley"><h4>Tornado Alley</h4><span class="mech">STORM GRID • $6.5M</span><p>High-stakes storm cash. Dodge the F5 twister!</p></div>
+    <div class="card-tile"><img src="assets/card_highway_heist.jpg" alt="Highway Heist"><h4>Highway Heist</h4><span class="mech">2X KEYS • $55M</span><p>Midnight armored convoy on Route 66.</p></div>
+    <div class="card-tile"><img src="assets/card_golden_rig.jpg" alt="Golden Rig"><h4>Golden Rig</h4><span class="mech">3x3 MATRIX • $500M</span><p>Solid 24-karat chrome semi hauling bullion.</p></div>
+    <div class="card-tile"><img src="assets/card_syndicate_black.jpg" alt="Syndicate Black"><h4>Syndicate Black</h4><span class="mech">VIP VAULT • $4.5B</span><p>Velvet-backroom foil. Mints Lucky Stamps!</p></div>
+    <div class="card-tile"><img src="assets/card_crown_jewel.jpg" alt="Route 66 Crown Jewel"><h4>Route 66 Crown Jewel</h4><span class="mech">FINALE • $50B</span><p>The one-in-a-billion mythic finale scratcher.</p></div>
+  </div>
+</section>
+
+<section id="cast">
+  <h2 class="sec-title">MEET THE EXIT 49 NIGHT CREW</h2>
+  <p class="sec-sub">Over 100 original funny lines, expressive character voice blips, and story cutscenes.</p>
+  <div class="cast-grid">
+    <div class="cast-card"><img src="assets/char_sal.jpg" alt="Sal"><h4>Sal</h4><div class="role">Night-Shift Clerk</div><blockquote>"The hot dogs on roller #3 have achieved legal voting age. Stick to the scratchers."</blockquote></div>
+    <div class="cast-card"><img src="assets/char_player.jpg" alt="You"><h4>The Wanderer</h4><div class="role">Broke Road-Tripper</div><blockquote>"Twelve crumpled dollars, an empty tank, and a dream of 24-karat foil dust."</blockquote></div>
+    <div class="cast-card"><img src="assets/char_brenda.jpg" alt="Brenda"><h4>Brenda</h4><div class="role">Bingo Hall Regular</div><blockquote>"Honey, I smelled fresh jackpot ink from down the highway! Keep leveling those cards!"</blockquote></div>
+    <div class="cast-card"><img src="assets/char_vinnie.jpg" alt="Vinnie"><h4>Vinnie Two-Coins</h4><div class="role">Velvet Backroom Shark</div><blockquote>"Trigger a Shift Change in the Almanac—keep your soul, come back 10x deadlier."</blockquote></div>
+    <div class="cast-card"><img src="assets/char_sterling.jpg" alt="Inspector Sterling"><h4>Inspector Sterling</h4><div class="role">State Lottery Auditor</div><blockquote>"Our satellite detected a Category-5 foil cloud above Exit 49. Explain yourself!"</blockquote></div>
+  </div>
+</section>
+
+<section id="story">
+  <h2 class="sec-title">A COMPLETE 3-HOUR, 6-ACT ODYSSEY</h2>
+  <p class="sec-sub">Simulated across 25+ automated fast-forward runs to guarantee zero soft-locks, ~180-minute average pacing, and a fresh upgrade or story beat every 2 minutes.</p>
+  <div class="acts-grid">
+    <div class="act-card"><span>ACT I • 0:00 – 0:30</span><h4>Broke on Exit 49</h4><p>Start with $12 and Sal's Tip Jar. Master Lucky Penny, Roadside Diner &amp; Diesel Dash to pay your tow bill.</p></div>
+    <div class="act-card"><span>ACT II • 0:30 – 1:00</span><h4>Night Shift Regular</h4><p>Meet Brenda, brave Roller Grill Riches, unlock the Tabletop Auto-Scratcher, and save Sal's from MegaCorp.</p></div>
+    <div class="act-card"><span>ACT III • 1:00 – 1:30</span><h4>The Velvet Backroom</h4><p>Vinnie opens the VIP backroom. Unlock Coyote Vault, Midnight Express, Magnet Vacuum &amp; your first Shift Rebirth!</p></div>
+    <div class="act-card"><span>ACT IV • 1:30 – 2:00</span><h4>Federal Audit</h4><p>Inspector Sterling crashes the party. Conquer Tornado Alley &amp; Highway Heist with Platinum &amp; Diamond coins.</p></div>
+    <div class="act-card"><span>ACT V • 2:00 – 2:35</span><h4>Buying the Franchise</h4><p>Transform Sal's into the Route 66 Neon Palace. Farm Lucky Stamps on Syndicate Black &amp; collect 12 Holo Stickers.</p></div>
+    <div class="act-card"><span>ACT VI • 2:35 – 3:00+</span><h4>The Crown Jewel Finale</h4><p>Wield the Laser Coin to shatter all 25 Syndicate Vault Seals on the $50B Crown Jewel and unlock Endless Mode!</p></div>
+  </div>
+</section>
+
+<section id="controls">
+  <h2 class="sec-title">PLAY ON EVERY CONTROLLER &amp; SCREEN</h2>
+  <p class="sec-sub">Native Unity 7 Input System hot-swapping between Mouse &amp; Keyboard, Xbox Gamepad (with haptics!), and Multi-Touch.</p>
+  <div class="controls-split">
+    <img src="assets/ui_xbox_controller.jpg" alt="Xbox Controller Controls Layout" />
+    <ul class="ctrl-list">
+      <li><strong>Xbox Gamepad (Full Native Support + Rumble)</strong>Left/Right Stick aims your 3D Coin or walks Sal's floor; RT/A scratches &amp; interacts; X quick-buys; Y fires Magnet; LB/RB switches Floor ↔ Counter; View opens Almanac; Menu opens Settings Pager.</li>
+      <li><strong>Mouse &amp; Keyboard</strong>Drag to scrub metallic foil, A/D to stroll the gas station, E/Space to talk, TAB to toggle Counter, 1–9 instant ticket hotkeys, Q for Magnet, B for Almanac, ESC for Settings.</li>
+      <li><strong>Touch (Android APK &amp; iOS)</strong>Direct finger-on-foil scratching, responsive mobile walk/interact pads, generous counter hitboxes, and auto-rotating landscape scaling.</li>
+      <li><strong>Custom Sal's Pocket Pager Settings</strong>Quality Presets, Resolution, VSync, FPS Cap, Particle Density, Neon Glow, Master/Music/SFX/Voice Mixer, Foil Auto-Snap %, Screen Shake &amp; Colorblind Symbol Tags.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="download">
+  <h2 class="sec-title">DOWNLOAD MIDNIGHT SCRATCH</h2>
+  <p class="sec-sub">Free, open-source Unity 7 builds packaged for every major desktop and mobile platform via GitHub Releases.</p>
+  <div class="dl-grid">
+    <div class="dl-card">
+      <div class="plat">macOS</div>
+      <div class="meta">Apple Silicon &amp; Universal .app<br/>Unity 7 Metal Native</div>
+      <a class="btn btn-gold" href="https://github.com/nearbycoder/midnight-scratch/releases/latest">⬇ MidnightScratch-macOS.zip</a>
+    </div>
+    <div class="dl-card">
+      <div class="plat">Windows</div>
+      <div class="meta">Windows 64-bit Standalone .exe<br/>Xbox Controller Ready</div>
+      <a class="btn btn-gold" href="https://github.com/nearbycoder/midnight-scratch/releases/latest">⬇ MidnightScratch-Windows.zip</a>
+    </div>
+    <div class="dl-card">
+      <div class="plat">Linux</div>
+      <div class="meta">Linux x86_64 Native Binary<br/>Steam Deck Friendly</div>
+      <a class="btn btn-gold" href="https://github.com/nearbycoder/midnight-scratch/releases/latest">⬇ MidnightScratch-Linux.tar.gz</a>
+    </div>
+    <div class="dl-card">
+      <div class="plat">Android APK</div>
+      <div class="meta">ARM64 IL2CPP Native APK<br/>Direct Touch Scratching</div>
+      <a class="btn btn-pink" href="https://github.com/nearbycoder/midnight-scratch/releases/latest">⬇ MidnightScratch-Android.apk</a>
+    </div>
+    <div class="dl-card">
+      <div class="plat">iOS</div>
+      <div class="meta">Unity 7 iOS Xcode Project<br/>Ready to Deploy to iPhone/iPad</div>
+      <a class="btn btn-cyan" href="https://github.com/nearbycoder/midnight-scratch/releases/latest">⬇ MidnightScratch-iOS-Xcode.zip</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>MIDNIGHT SCRATCH: ROUTE 66 FUEL &amp; FORTUNE</strong> — Built with Unity 7, Blender 5.3, Original 2D Art &amp; Procedural Synth Audio.<br/>
+  <a href="https://github.com/nearbycoder/midnight-scratch" style="color:var(--cyan);">github.com/nearbycoder/midnight-scratch</a>
+</footer>
+
+<script>
+// Interactive HTML5 Metallic Foil Mini-Scratcher right on the landing page!
+(function() {
+  const canvas = document.getElementById('foilCanvas');
+  const ctx = canvas.getContext('2d');
+  const grid = document.getElementById('prizeGrid');
+  const resEl = document.getElementById('demoResult');
+  const salEl = document.getElementById('salQuote');
+  const syms = [
+    { ic: '¢', nm: 'PENNY', pay: 10 },
+    { ic: '♣', nm: 'CLOVER', pay: 25 },
+    { ic: 'Ω', nm: 'SHOE', pay: 50 },
+    { ic: '★', nm: '1943 MINT', pay: 250 }
+  ];
+  const winQuotes = [
+    'SAL: "Whoa! Don\'t spend it all on wiper fluid!"',
+    'SAL: "BIG PULL! Brenda\'s gonna lose her bingo dauber over this!"',
+    'SAL: "Hey, that covers two Slim Jims and a haunted pine air freshener!"'
+  ];
+  const loseQuotes = [
+    'SAL: "Oof. At least the silver foil dust smells nostalgic. Grab another!"',
+    'SAL: "That one was a decoy. The NEXT ticket\'s definitely hot."'
+  ];
+
+  let picks = [], revealed = false, scratching = false;
+
+  function initCard() {
+    revealed = false;
+    picks = [];
+    // Bias nicely so landing-page visitors get fun wins ~70% of the time!
+    if (Math.random() < 0.72) {
+      const w = syms[Math.floor(Math.random() * syms.length)];
+      const other = syms[Math.floor(Math.random() * syms.length)];
+      picks = [w, w, other].sort(() => Math.random() - 0.5);
+    } else {
+      picks = [syms[0], syms[1], syms[2]];
+    }
+    grid.innerHTML = picks.map(p =>
+      `<div class="prize-cell"><span class="ic">${p.ic}</span><span class="nm">${p.nm}</span></div>`
+    ).join('');
+    resEl.textContent = 'Scratch the foil to reveal!';
+    resEl.style.color = '#38e8fa';
+
+    // Paint brushed metallic copper-silver foil
+    ctx.globalCompositeOperation = 'source-over';
+    const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    g.addColorStop(0, '#c8d0dc');
+    g.addColorStop(0.5, '#e2b58f');
+    g.addColorStop(1, '#aeb8c6');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 4;
+    for (let x = -180; x < canvas.width + 180; x += 18) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 170, 170); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(20,28,38,0.65)';
+    ctx.font = 'bold 16px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('SCRATCH HERE WITH COIN', canvas.width / 2, canvas.height / 2 + 6);
+  }
+
+  function scratchAt(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    const x = (clientX - r.left) * (canvas.width / r.width);
+    const y = (clientY - r.top) * (canvas.height / r.height);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.fill();
+    if (!revealed) checkCleared();
+  }
+
+  function checkCleared() {
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let clear = 0, total = 0;
+    for (let i = 3; i < data.length; i += 32) {
+      total++;
+      if (data[i] === 0) clear++;
+    }
+    if (clear / total > 0.48) {
+      revealed = true;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const counts = {};
+      picks.forEach(p => counts[p.nm] = (counts[p.nm] || 0) + 1);
+      const winner = picks.find(p => counts[p.nm] >= 2);
+      if (winner) {
+        resEl.textContent = `★ MATCH 2 ${winner.nm}! YOU WON $${winner.pay}! ★`;
+        resEl.style.color = '#53ff9a';
+        salEl.textContent = winQuotes[Math.floor(Math.random() * winQuotes.length)];
+      } else {
+        resEl.textContent = 'NO MATCH — TRY ANOTHER FREE TICKET!';
+        resEl.style.color = '#ff6b6b';
+        salEl.textContent = loseQuotes[Math.floor(Math.random() * loseQuotes.length)];
+      }
+    }
+  }
+
+  canvas.addEventListener('pointerdown', e => { scratching = true; canvas.setPointerCapture(e.pointerId); scratchAt(e.clientX, e.clientY); });
+  canvas.addEventListener('pointermove', e => { if (scratching) scratchAt(e.clientX, e.clientY); });
+  canvas.addEventListener('pointerup', () => scratching = false);
+  document.getElementById('newCardBtn').addEventListener('click', initCard);
+  initCard();
+})();
+</script>
+</body>
+</html>

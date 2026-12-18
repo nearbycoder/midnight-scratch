@@ -1,0 +1,30 @@
+# Unity generated folders
+MidnightScratch/Library/
+MidnightScratch/Temp/
+MidnightScratch/Obj/
+MidnightScratch/Build/
+MidnightScratch/Builds/
+MidnightScratch/Logs/
+MidnightScratch/UserSettings/
+MidnightScratch/MemoryCaptures/
+MidnightScratch/Recordings/
+MidnightScratch/*.csproj
+MidnightScratch/*.sln
+MidnightScratch/*.unityproj
+MidnightScratch/*.userprefs
+MidnightScratch/*.pidb
+MidnightScratch/*.booproj
+MidnightScratch/*.svd
+MidnightScratch/*.pdb
+MidnightScratch/*.mdb
+MidnightScratch/*.opendb
+MidnightScratch/*.VC.db
+MidnightScratch/.vs/
+
+# Local compiled platform builds (distributed via GitHub Releases)
+builds/
+
+# OS & Python cache
+.DS_Store
+__pycache__/
+*.pyc

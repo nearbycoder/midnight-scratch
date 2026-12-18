@@ -1,0 +1,138 @@
+<!-- Auto generated from '/Users/nearby/.t3/projects/scratch/MidnightScratch/Assets (editor)' -->
+<Project Sdk="Unity.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    <EnableUnityEngineReferences>true</EnableUnityEngineReferences>
+    <AssemblyName>Assembly-CSharp-Editor</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup>
+    <UnityPlatformInclude>Editor</UnityPlatformInclude>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Editor/**/*.cs" Exclude="Editor/**/.*" />
+    <Compile Include="Tests/Editor/**/*.cs" Exclude="Tests/Editor/**/.*" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(DesignTimeBuild)' == 'true'">
+    <None Include="Editor/**/*.uxml" />
+    <None Include="Editor/**/*.uss" />
+    <None Include="Editor/**/*.shader" />
+    <None Include="Editor/**/*.compute" />
+    <None Include="Editor/**/*.cginc" />
+    <None Include="Editor/**/*.hlsl" />
+    <None Include="Editor/**/*.glslinc" />
+    <None Include="Editor/**/*.template" />
+    <None Include="Editor/**/*.raytrace" />
+    <None Include="Editor/**/*.urtshader" />
+    <None Include="Editor/**/*.asmdef" />
+    <None Include="Editor/**/*.txt" />
+    <None Include="Editor/**/*.xml" />
+    <None Include="Editor/**/*.fnt" />
+    <None Include="Editor/**/*.cd" />
+    <None Include="Editor/**/*.asmref" />
+    <None Include="Editor/**/*.rsp" />
+    <None Include="Tests/Editor/**/*.uxml" />
+    <None Include="Tests/Editor/**/*.uss" />
+    <None Include="Tests/Editor/**/*.shader" />
+    <None Include="Tests/Editor/**/*.compute" />
+    <None Include="Tests/Editor/**/*.cginc" />
+    <None Include="Tests/Editor/**/*.hlsl" />
+    <None Include="Tests/Editor/**/*.glslinc" />
+    <None Include="Tests/Editor/**/*.template" />
+    <None Include="Tests/Editor/**/*.raytrace" />
+    <None Include="Tests/Editor/**/*.urtshader" />
+    <None Include="Tests/Editor/**/*.asmdef" />
+    <None Include="Tests/Editor/**/*.txt" />
+    <None Include="Tests/Editor/**/*.xml" />
+    <None Include="Tests/Editor/**/*.fnt" />
+    <None Include="Tests/Editor/**/*.cd" />
+    <None Include="Tests/Editor/**/*.asmref" />
+    <None Include="Tests/Editor/**/*.rsp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Editor/Unity.RenderPipelines.Core.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.common@7c34cb965cd0/Path/Editor/Unity.2D.Common.Path.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.sprite@4db0e8133dad/Editor/Unity.2D.Sprite.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.common@7c34cb965cd0/Runtime/InternalBridge/Unity.InternalAPIEngineBridge.001.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.ugui@db1197d25b2d/Editor/Analytics/UnityEditor.UI.Analytics.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.ugui@db1197d25b2d/Runtime/TMP/Unity.TextMeshPro.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.psdimporter@5d17ab51de8b/Editor/PSDPlugin/PsdPlugin.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.animation@864a97943cee/Profiler/Editor/Unity.2D.Animation.Profiler.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/InternalBridge/Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Editor/UnifiedRayTracing/Unity.Rendering.LightTransport.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.tilemap.extras@e52a234ab86f/Runtime/Physics/Unity.2D.Tilemap.Extras.Physics.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/ShaderLibrary/Unity.RenderPipelines.Core.ShaderLibrary.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.animation@864a97943cee/IK/Runtime/Unity.2D.IK.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.inputsystem@bdf7bfcba1ff/InputSystem/Editor/Plugins/InputForUI/Unity.InputSystem.ForUI.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.physics@f8a9da960ffa/Editor/Unity.U2D.Physics.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.animation@864a97943cee/Editor/Unity.2D.Animation.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.common@7c34cb965cd0/Editor/InternalBridge/Unity.InternalAPIEditorBridge.001.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.universal@4814ce74dc1b/Editor/2D/Overrides/Unity.RenderPipelines.Universal.2D.Editor.Overrides.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.physics@f8a9da960ffa/Runtime/Unity.U2D.Physics.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.common@7c34cb965cd0/Editor/Unity.2D.Common.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.timeline@e3ef6bcfde8b/Runtime/Unity.Timeline.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.universal@4814ce74dc1b/Editor/Unity.RenderPipelines.Universal.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/PathTracing/Unity.PathTracing.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.tooling@b7cac0b964a2/Editor/Unity.2D.Tooling.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.animation@864a97943cee/Runtime/Unity.2D.Animation.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.spriteshape@1cc9165d1637/Runtime/Physics/Unity.2D.SpriteShape.Physics.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime-PrivateShared/Unity.RenderPipelines.Core.Runtime.Shared.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.universal@4814ce74dc1b/Runtime/2D/Unity.RenderPipelines.Universal.2D.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Editor/InternalBridge/Unity.InternalAPIEngineBridge.RenderPipelines.Core.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.searcher@a463122f2c00/Editor/Unity.Searcher.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/UnifiedRayTracing/Unity.UnifiedRayTracing.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.aseprite@a165f963ef59/Editor/Common/Unity.2D.Aseprite.Common.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.aseprite@a165f963ef59/Editor/Unity.2D.Aseprite.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.shadergraph@7b02c8661135/Editor/InternalBridge/Unity.InternalAPIEditorBridge.ShaderGraph.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.psdimporter@5d17ab51de8b/Editor/Unity.2D.Psdimporter.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.shadergraph@7b02c8661135/ShaderGraphLibrary/Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.tilemap@edf28c870218/Runtime/Unity.2D.Tilemap.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/Unity.RenderPipelines.Core.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.ugui@db1197d25b2d/Editor/TMP/Unity.TextMeshPro.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.tilemap.extras@e52a234ab86f/Editor/Unity.2D.Tilemap.Extras.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.tilemap.extras@e52a234ab86f/Runtime/Unity.2D.Tilemap.Extras.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.animation@864a97943cee/IK/Editor/Unity.2D.IK.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.spriteshape@1cc9165d1637/Runtime/Unity.2D.SpriteShape.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.graph-authoring@e1561c1e0e3c/Editor/Unity.GraphAuthoring.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.tilemap@edf28c870218/Editor/Unity.2D.Tilemap.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/Lighting/SurfaceCache/Unity.SurfaceCache.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.common@7c34cb965cd0/Runtime/Unity.2D.Common.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.collections@866ad6d7a02e/Unity.Collections/Unity.Collections.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.profiling.core@e5b83a35e7fd/Runtime/Unity.Profiling.Core.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/Lighting/DynamicAmbientProbe/Unity.DynamicAmbientProbe.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/Lighting/ShadowMapCache/Unity.RenderPipelines.Core.ShadowMapCache.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/GPUDriven/Unity.RenderPipelines.GPUDriven.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.timeline@e3ef6bcfde8b/Editor/Unity.Timeline.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.mathematics@8306a64d0cd6/Unity.Mathematics/Unity.Mathematics.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Runtime/ObjectDispatcher/Unity.InternalAPIEngineBridge.ObjectDispatcher.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.universal@4814ce74dc1b/Shaders/Unity.RenderPipelines.Universal.Shaders.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.inputsystem@bdf7bfcba1ff/InputSystem/Runtime/Plugins/InputForUI/Unity.InputSystem.ForUI.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.ugui@db1197d25b2d/Runtime/UGUI/UnityEngine.UI.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.animation@864a97943cee/Profiler/Runtime/Unity.2D.Animation.Profiler.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.burst@626e66ab421b/Runtime/Unity.Burst.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.ugui@db1197d25b2d/Runtime/InternalBridge/Unity.InternalAPIEngineBridge.004.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Editor/PathTracing/Unity.PathTracing.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.universal@4814ce74dc1b/Runtime/Unity.RenderPipelines.Universal.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.universal-config@767fc04a69c2/Runtime/Unity.RenderPipelines.Universal.Config.Runtime.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.tilemap.extras@e52a234ab86f/Editor/Physics/Unity.2D.Tilemap.Extras.Physics.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.universal@4814ce74dc1b/ShaderLibrary/Unity.RenderPipeline.Universal.ShaderLibrary.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.shadergraph@7b02c8661135/Editor/Unity.ShaderGraph.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.render-pipelines.core@0fb957b24fda/Editor-PrivateShared/Unity.RenderPipelines.Core.Editor.Shared.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.2d.spriteshape@1cc9165d1637/Editor/Unity.2D.SpriteShape.Editor.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.inputsystem@bdf7bfcba1ff/InputSystem/Unity.InputSystem.gen.csproj" />
+    <ProjectReference Include="../Library/PackageCache/com.unity.ugui@db1197d25b2d/Editor/UGUI/UnityEditor.UI.gen.csproj" />
+    <ProjectReference Include="Assembly-CSharp.gen.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <UpmProjectReference Include="UnityEngine.UI.gen.csproj" />
+    <UpmProjectReference Include="UnityEditor.UI.gen.csproj" />
+    <UpmProjectReference Include="UnityEngine.TestRunner.gen.csproj" />
+    <UpmProjectReference Include="UnityEditor.TestRunner.gen.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Unity.Collections.LowLevel.ILSupport.dll" />
+    <Reference Include="nunit.framework.dll" />
+  </ItemGroup>
+</Project>

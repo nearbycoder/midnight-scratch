@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "com.unity.feature.2d": "3.0.0",
+    "com.unity.inputsystem": "7.0.0",
+    "com.unity.render-pipelines.universal": "17.7.0",
+    "com.unity.timeline": "6.7.0",
+    "com.unity.ugui": "7.0.0",
+    "com.unity.test-framework": "1.4.5"
+  }
+}
