@@ -3,6 +3,7 @@
 > **Walk into Sal's 24-Hour Highway Gas Station with $12 and scratch your way to $50 Billion.**
 > Built in **Unity 7 (`7000.0.0b2`)** with 100% original 2D illustrations, Blender 5.3 stylized 3D-to-2D tabletop props, procedural synth soundtrack & tactile SFX, and native **Mouse & Keyboard**, **Xbox Gamepad**, and **Touch** support.
 
+[![Play in your browser](https://img.shields.io/badge/Play%20Now-In%20Your%20Browser-ffc23a?style=for-the-badge)](https://nearbycoder.github.io/midnight-scratch/play/)
 [![Marketing Site & Trailer](https://img.shields.io/badge/Play%20Trailer%20%26%20Site-GitHub%20Pages-ff3db4?style=for-the-badge)](https://nearbycoder.github.io/midnight-scratch/)
 [![Downloads](https://img.shields.io/badge/Downloads-macOS%20%7C%20Win%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-53ff9a?style=for-the-badge)](https://github.com/nearbycoder/midnight-scratch/releases/latest)
 
@@ -32,6 +33,8 @@
 
 ## Cross-Platform Builds (Unity 7)
 
+**[Play the full game in your browser](https://nearbycoder.github.io/midnight-scratch/play/)** (WebGL 2; saves stay in that browser). To rebuild it, run `ProjectSetupAndBuilder.BuildWebGL`, then `tools/publish_web.sh` to copy the build into `docs/play/`.
+
 Grab prebuilt binaries from [**GitHub Releases**](https://github.com/nearbycoder/midnight-scratch/releases/latest):
 - **macOS** (`MidnightScratch-macOS.zip`) — Apple Silicon / Metal native `.app`
 - **Windows** (`MidnightScratch-Windows.zip`) — Windows 64-bit `.exe`
@@ -47,4 +50,4 @@ Grab prebuilt binaries from [**GitHub Releases**](https://github.com/nearbycoder
   - `generate_audio.py` — Procedural synth soundtrack & SFX synthesizer
   - `generate_and_simulate_config.py` — Master balance generator & 25-run fast-forward economy simulator
   - `build_trailer.py` — 48-second pixel-art gameplay trailer renderer
-- `docs/` — GitHub Pages pixel-art marketing site + playable Lucky Penny scratcher + gameplay trailer
+- `docs/` — GitHub Pages pixel-art marketing site + playable browser scratcher + gameplay trailer, with the full game (Unity Web build) at `docs/play/`

@@ -146,7 +146,7 @@ namespace MidnightScratch
                 Input,
                 onSaveNow: () => {
                     SaveSystem.Save(State);
-                    DialogueUI.ShowBark("sal", "GAME SAVED TO DISK!", 2.5f);
+                    DialogueUI.ShowBark("sal", WebBridge.IsWeb ? "GAME SAVED IN THIS BROWSER!" : "GAME SAVED TO DISK!", 2.5f);
                 },
                 onReturnTitle: () => {
                     SaveSystem.Save(State);
@@ -829,6 +829,17 @@ namespace MidnightScratch
             {
                 ToggleView();
             }
+        }
+
+        /// <summary>Saves mid-run progress; the web page calls this by name when its tab is hidden.</summary>
+        public void SaveIfPlaying()
+        {
+            if (State != null && DialogueUI != null && !DialogueUI.IsTitleOpen) SaveSystem.Save(State);
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveIfPlaying();
         }
 
         private void OnApplicationQuit()

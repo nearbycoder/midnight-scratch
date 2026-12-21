@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Play Midnight Scratch in your browser</title>
+<meta name="description" content="The full game, free in your browser: scratch tickets at Sal's gas-station counter, upgrade, automate and chase the $50 billion Crown Jewel.">
+<meta name="theme-color" content="#140f1e">
+<link rel="canonical" href="https://nearbycoder.github.io/midnight-scratch/play/">
+<meta property="og:title" content="Play Midnight Scratch in your browser">
+<meta property="og:description" content="The full game, free. No download, no sign-up, no refunds.">
+<meta property="og:image" content="https://nearbycoder.github.io/midnight-scratch/assets/img/og.png">
+<meta property="og:url" content="https://nearbycoder.github.io/midnight-scratch/play/">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Art and fonts are shared with the marketing site: this page is served from docs/play/ -->
+<link rel="icon" href="../assets/img/favicon@2x.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="preload" as="image" href="../assets/img/hero@4x.png">
+<style>
+@font-face { font-family: "Jersey"; src: url("../assets/fonts/Jersey10-Regular.ttf") format("truetype"); font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #140f1e; overflow: hidden; overscroll-behavior: none; }
+body { font-family: "Jersey", ui-monospace, monospace; color: #f3e7d0; -webkit-font-smoothing: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img { image-rendering: pixelated; display: block; }
+
+/* --u is one art pixel in CSS px; the script keeps it in step with the canvas */
+.stage { position: fixed; inset: 0; background: #140f1e; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.fit { position: relative; width: 100%; height: 100%; }
+canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; outline: none; touch-action: none; background: #140f1e; }
+
+.loader { position: absolute; left: 50%; top: 50%; width: calc(480 * var(--u)); height: calc(270 * var(--u)); transform: translate(-50%, -50%);
+  background: url("../assets/img/hero@4x.png") 0 0 / 100% 100%; image-rendering: pixelated; }
+.loader.gone { display: none; }
+.road { position: absolute; left: 0; right: 0; bottom: 0; height: calc(37 * var(--u)); background: #140f1e; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(3 * var(--u)); }
+.gauge { display: flex; align-items: center; gap: calc(4 * var(--u)); font-size: max(16px, calc(10 * var(--u))); line-height: 1; }
+.gauge b { font-weight: 400; color: #f2554d; } .gauge b + .bar + b { color: #9fe05a; }
+.bar { position: relative; width: calc(240 * var(--u)); height: calc(7 * var(--u)); background: #2a2238; box-shadow: 0 0 0 var(--u) #463a56; }
+.fill { position: absolute; left: 0; top: var(--u); bottom: var(--u); width: 0; background: repeating-linear-gradient(90deg, #9fe05a 0 calc(4 * var(--u)), transparent 0 calc(5 * var(--u))); }
+.msg { min-height: 1.1em; font-size: max(15px, calc(9 * var(--u))); line-height: 1.1; text-align: center; padding: 0 12px; }
+.msg a, .msg button { color: #ffc23a; }
+.msg button { font: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+.corner { position: absolute; top: 12px; display: flex; gap: 8px; z-index: 3; }
+.corner.l { left: 12px; } .corner.r { right: 12px; }
+.corner.gone, [hidden] { display: none; }
+.chip { font: inherit; font-size: 20px; line-height: 1; color: #f3e7d0; background: #2a2238; border: 0; padding: 12px 14px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; box-shadow: 0 0 0 2px #140f1e, inset 0 2px 0 #463a56, inset 0 -4px 0 #140f1e; }
+.chip:hover { background: #463a56; }
+.chip:focus-visible { outline: 4px solid #ffc23a; outline-offset: 2px; }
+
+.turn { display: none; position: absolute; inset: 0; z-index: 4; background: #140f1e; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; padding: 24px; font-size: 28px; line-height: 1.05; }
+.turn a { color: #ffc23a; font-size: 22px; padding: 12px; }
+@media (orientation: portrait) and (max-width: 640px) { .turn { display: flex; } .corner { display: none; } }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="fit" id="fit">
+    <canvas id="unity-canvas" width="1920" height="1080" tabindex="0" aria-label="Midnight Scratch game"></canvas>
+    <div class="loader" id="loader">
+      <div class="road">
+        <div class="gauge"><b aria-hidden="true">E</b><div class="bar" id="bar" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div><b aria-hidden="true">F</b></div>
+        <p class="msg" id="msg" role="status">Filling the tank...</p>
+      </div>
+    </div>
+  </div>
+  <!-- Shown while loading and on the title screen; the first click into the game puts them away -->
+  <div class="corner l" id="cl"><a class="chip" href="../">Back to site</a></div>
+  <div class="corner r" id="cr"><button class="chip" id="fs" type="button" hidden>Full screen</button></div>
+  <div class="turn"><img src="../assets/img/portrait_sal@3x.png" alt="" width="144" height="144"><p>Turn your phone sideways, pal.<br>The counter's wider than it is tall.</p><a href="../">Back to the site</a></div>
+</div>
+<noscript><p style="position:fixed;inset:auto 0 0;padding:16px;text-align:center">The game needs JavaScript. <a href="../" style="color:#ffc23a">Back to the site</a></p></noscript>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $("unity-canvas"), stage = $("stage"), fit = $("fit"), loader = $("loader"), msg = $("msg"), fill = $("fill"), bar = $("bar"), fs = $("fs");
+  var phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  var game = null, failed = false;
+
+  // ---------- sizing: the game's art is 480x270, so render it at a whole number of pixels per art pixel.
+  // When the window is within 6% of a whole step we shrink onto it (perfectly crisp); otherwise we render one step up
+  // and let the browser scale down, which keeps every art pixel the same size.
+  function layout() {
+    var dpr = window.devicePixelRatio || 1;
+    var cs = getComputedStyle(stage);
+    var w = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var h = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (w < 2 || h < 2) return;
+    // Phones use the space beside the scene for thumb buttons; bigger screens frame the 16:9 picture
+    var widest = phone ? 2.35 : 16 / 9;
+    if (w / h > widest) w = h * widest;
+    if (w / h < 16 / 10) h = w * 10 / 16;
+    var s = Math.min(w / 480, h / 270) * dpr, down = Math.floor(s + 0.001), k;
+    if (down >= 1 && down / s >= 0.94) { w *= down / s; h *= down / s; s = k = down; }
+    else k = phone ? Math.max(2, Math.round(s)) : Math.ceil(s);
+    k = Math.max(2, Math.min(8, k));
+    var bw = Math.round(w * dpr * k / s), bh = Math.round(h * dpr * k / s);
+    if (canvas.width !== bw) canvas.width = bw;
+    if (canvas.height !== bh) canvas.height = bh;
+    canvas.style.width = w + "px"; canvas.style.height = h + "px";
+    stage.style.setProperty("--u", (s / dpr) + "px");
+  }
+  layout();
+  window.addEventListener("resize", layout);
+  window.addEventListener("orientationchange", function () { setTimeout(layout, 250); });
+  if (window.ResizeObserver) new ResizeObserver(layout).observe(stage);
+
+  // ---------- fullscreen (also called from the game's settings page)
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  window.midnightToggleFullscreen = function () {
+    var p;
+    if (fsElement()) p = (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else {
+      p = (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage);
+      // Chrome can hand us Esc while fullscreen, so it opens the in-game menu (hold Esc to leave)
+      if (p && navigator.keyboard && navigator.keyboard.lock) p.then(function () { return navigator.keyboard.lock(["Escape"]); }).catch(function () {});
+    }
+    if (p && p.catch) p.catch(function () {});
+  };
+  if (document.fullscreenEnabled || document.webkitFullscreenEnabled) fs.hidden = false;
+  fs.addEventListener("click", function () { window.midnightToggleFullscreen(); canvas.focus(); });
+  function fsChanged() { fs.textContent = fsElement() ? "Exit full screen" : "Full screen"; layout(); }
+  document.addEventListener("fullscreenchange", fsChanged);
+  document.addEventListener("webkitfullscreenchange", fsChanged);
+
+  // ---------- behave like a game, not a web page
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  function clearChips() { if (!game) return; $("cl").classList.add("gone"); $("cr").classList.add("gone"); }
+  canvas.addEventListener("pointerdown", function () { canvas.focus(); clearChips(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && game) game.SendMessage("GameManager", "SaveIfPlaying");
+  });
+
+  // ---------- load
+  function fail(text) {
+    failed = true;
+    loader.classList.remove("gone");
+    msg.textContent = text + " ";
+    var b = document.createElement("button"); b.type = "button"; b.textContent = "Try again"; b.onclick = function () { location.reload(); };
+    var a = document.createElement("a"); a.href = "../#download"; a.textContent = "download the game";
+    msg.append(b, " or ", a);
+  }
+  function progress(p) {
+    var pct = Math.round(Math.min(1, p / 0.9) * 100);
+    fill.style.width = pct + "%"; bar.setAttribute("aria-valuenow", pct);
+    if (!failed && pct >= 100) msg.textContent = "Turning the key...";
+  }
+
+  var probe = document.createElement("canvas");
+  if (!window.WebAssembly || !probe.getContext("webgl2")) { fail("This browser can't run the game (it needs WebGL 2)."); return; }
+
+  // Unity 7000.0.0b2 calls suspending imports from its touch handler without a JSPI frame, so with JSPI every touch
+  // throws in Chrome. Hiding JSPI selects Unity's own non-JSPI path, the same one Firefox and Safari use.
+  try { WebAssembly.promising = undefined; WebAssembly.Suspending = undefined; } catch (e) {}
+
+  var build = "Build/";
+  var config = {
+    arguments: [],
+    dataUrl: build + "b50f300da4bad0d2a7e95d73ad23fe94.data.unityweb",
+    frameworkUrl: build + "f2fc5d884b43ffa40aabf59b7b60aabc.framework.js.unityweb",
+    codeUrl: build + "0b6cd939b6eaaffeadee0d3a67bf5298.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "Route66Indie",
+    productName: "Midnight Scratch",
+    productVersion: "1.0.0",
+    fullscreenElementID: "stage",
+    matchWebGLToCanvasSize: false,       // layout() above owns the canvas size
+    autoSyncPersistentDataPath: true,    // saves go to IndexedDB as soon as they are written
+    showBanner: function (text, type) {
+      if (type === "error") { console.error(text); if (!game) fail("The pump jammed while loading."); }
+      else console.warn(text);
+    }
+  };
+
+  var script = document.createElement("script");
+  script.src = build + "386d577646ab3eb85a81317818da5961.loader.js";
+  script.onerror = function () { fail("Couldn't reach the station."); };
+  script.onload = function () {
+    createUnityInstance(canvas, config, progress).then(function (instance) {
+      game = instance;
+      layout();
+      canvas.focus();
+      requestAnimationFrame(function () { requestAnimationFrame(function () { loader.classList.add("gone"); }); });
+    }).catch(function (err) { console.error(err); fail("The game stalled while starting."); });
+  };
+  document.body.appendChild(script);
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midnight Scratch: Route 66 Fuel &amp; Fortune</title>
-<meta name="description" content="A pixel-art scratch-off incremental set in a 24-hour Route 66 gas station at 3 a.m. Start with $12, scratch 12 hand-made tickets and climb to the $50 billion Crown Jewel. Free on macOS, Windows, Linux, Android and iOS.">
+<meta name="description" content="A pixel-art scratch-off incremental set in a 24-hour Route 66 gas station at 3 a.m. Start with $12, scratch 12 hand-made tickets and climb to the $50 billion Crown Jewel. Play free in your browser, or on macOS, Windows, Linux, Android and iOS.">
 <meta name="theme-color" content="#140f1e">
 <meta property="og:title" content="Midnight Scratch: Route 66 Fuel & Fortune">
 <meta property="og:description" content="Broke on Route 66 with $12 and a dead car. Scratch your way to $50 billion. A free pixel-art scratch-off incremental.">
@@ -161,11 +161,11 @@ h3 { font-weight: 400; font-size: var(--j2); line-height: 36px; }
 .brand b { font-weight: 400; color: var(--gold2); }
 .brand img { width: 32px; height: 32px; }
 .nav ul { display: flex; gap: 22px; list-style: none; margin-left: auto; }
-.nav ul a { text-decoration: none; color: var(--grey5); font-size: var(--j2); }
+.nav ul a { white-space: nowrap; text-decoration: none; color: var(--grey5); font-size: var(--j2); }
 .nav ul a:hover, .nav ul a.on { color: var(--teal2); }
 .nav ul a.on { text-shadow: 0 4px 0 var(--teal0); }
 .nav .key { min-height: 52px; font-size: var(--j1); line-height: 22px; }
-@media (max-width: 1100px) { .nav ul { display: none; } .nav .key { margin-left: auto; } }
+@media (max-width: 1320px) { .nav ul { display: none; } .nav .key { margin-left: auto; } }
 @media (max-width: 400px) { .brand span { display: none; } }
 .gauge { display: flex; align-items: center; gap: 8px; height: 16px; padding: 0 var(--gutter) 4px; background: var(--ink); color: var(--grey4); }
 .gauge .micro { line-height: 12px; height: 12px; }
@@ -447,6 +447,8 @@ h3 { font-weight: 400; font-size: var(--j2); line-height: 36px; }
   .plat { display: grid; grid-template-columns: 48px 1fr; grid-template-areas: "i h" "i p" "k k" "f f"; text-align: left; gap: 4px 16px; align-items: center; }
   .plat > img { grid-area: i; } .plat h3 { grid-area: h; } .plat p { grid-area: p; } .plat .key { grid-area: k; margin-top: 8px; } .plat .file { grid-area: f; text-align: center; }
 }
+.playon { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 28px; text-align: center; margin-top: 40px; color: var(--lime3); }
+.playbig { margin-top: 28px; }
 .wood .lede { color: var(--paper0); text-shadow: 4px 4px 0 var(--ink); }
 
 /* ---------- footer ---------- */
@@ -492,8 +494,9 @@ dialog .bar { display: flex; justify-content: space-between; align-items: center
       <li><a href="#tickets">Tickets</a></li>
       <li><a href="#cast">Cast</a></li>
       <li><a href="#controls">Controls</a></li>
+      <li><a href="#download">Download</a></li>
     </ul>
-    <a class="key gold" href="#download">Download free</a>
+    <a class="key gold" href="play/">Play now</a>
   </div>
   <div class="gauge" aria-hidden="true"><span class="micro e">E</span><div class="bar"><div class="fill" id="gfill"></div><div class="pump" id="gpump"></div></div><span class="micro f">F</span></div>
 </nav>
@@ -513,13 +516,13 @@ dialog .bar { display: flex; justify-content: space-between; align-items: center
   </div>
   <h1 class="sr">Midnight Scratch: Route 66 Fuel &amp; Fortune</h1>
   <div class="hero-ctas">
-    <a class="key lime" href="#download">Download free</a>
-    <a class="key paper" href="#try">Scratch<span class="long"> a ticket</span></a>
+    <a class="key lime" href="play/">Play in your browser</a>
+    <a class="key paper" href="#download">Download<span class="long"> free</span></a>
     <a class="key pink" href="#trailer"><span class="long">Watch </span>trailer</a>
   </div>
 </header>
 
-<div class="ticker micro" aria-hidden="true"><div class="track" id="ticker"><span>Now scratching at Exit 49</span><span class="g">Lucky Penny $5</span><span class="p">Top prize $50,000,000,000</span><span class="t">Free on Mac &middot; Windows &middot; Linux &middot; Android &middot; iOS</span><span>Pump 3 is haunted</span><span class="g">No refunds</span><span class="p">Hot dogs since 2003</span><span class="t">Open 24 hrs</span></div></div>
+<div class="ticker micro" aria-hidden="true"><div class="track" id="ticker"><span>Now scratching at Exit 49</span><span class="g">Lucky Penny $5</span><span class="p">Top prize $50,000,000,000</span><span class="t">Free in your browser &middot; Mac &middot; Windows &middot; Linux &middot; Android &middot; iOS</span><span>Pump 3 is haunted</span><span class="g">No refunds</span><span class="p">Hot dogs since 2003</span><span class="t">Open 24 hrs</span></div></div>
 
 <!-- ============ PITCH ============ -->
 <section id="pitch">
@@ -615,6 +618,10 @@ dialog .bar { display: flex; justify-content: space-between; align-items: center
         <button class="key paper" id="autoscratch" type="button">Scratch it all</button>
         <button class="key ink sound" id="sound" type="button" aria-pressed="false"><img src="assets/img/ico_sound@1x.png" alt="" width="24" height="24"><span id="soundlbl">Sound off</span></button>
       </div>
+    </div>
+    <div class="playon">
+      <p>Hooked? The whole game runs right here in your browser, all six acts of it.</p>
+      <a class="key gold" href="play/">Play the full game</a>
     </div>
   </div>
 </section>
@@ -819,7 +826,8 @@ dialog .bar { display: flex; justify-content: space-between; align-items: center
     <div class="head center">
       <span class="eyebrow micro lime">Free &middot; open source &middot; v1.0.0</span>
       <h2>Grab a <span class="l">copy</span></h2>
-      <p class="lede">Builds for every platform, straight from GitHub Releases.</p>
+      <p class="lede">Play it right now in your browser, or take home a build for your platform. Browser saves stay in that browser.</p>
+      <a class="key gold playbig" href="play/">Play in your browser</a>
     </div>
     <div class="dl" id="dl">
       <div class="plat crate"><img src="assets/img/plat_laptop@3x.png" alt="" width="48" height="48"><h3>macOS</h3><p>Apple Silicon &amp; Intel app</p><a class="key lime" href="https://github.com/nearbycoder/midnight-scratch/releases/download/v1.0.0/MidnightScratch-macOS.zip">Download</a><span class="file micro">.zip app bundle</span></div>

@@ -96,9 +96,15 @@ namespace MidnightScratch
             if (qCount > 0)
                 QualitySettings.SetQualityLevel(Mathf.Clamp(Data.qualityLevel, 0, qCount - 1), true);
 
+#if UNITY_WEBGL
+            // Let the browser's requestAnimationFrame pace us; a fixed cap falls back to timers and stutters.
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+#else
             QualitySettings.vSyncCount = Data.vsync ? 1 : 0;
             int fpsIdx = Mathf.Clamp(Data.targetFpsIndex, 0, FpsOptions.Length - 1);
             Application.targetFrameRate = FpsOptions[fpsIdx];
+#endif
 
 #if UNITY_STANDALONE
             if (!Application.isBatchMode && !IsShowcaseCaptureArg())

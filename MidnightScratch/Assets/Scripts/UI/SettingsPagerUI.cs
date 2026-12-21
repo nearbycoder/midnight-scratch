@@ -153,10 +153,16 @@ namespace MidnightScratch
         {
             var c = NewPage(parent, "GraphicsPage");
             AddCycleRow(c, "Quality preset", out _qualVal, () => _settings.Data.qualityLevel = (_settings.Data.qualityLevel + 1) % 4);
+#if UNITY_WEBGL
+            // The browser owns resolution and frame pacing, so only offer what works there.
+            if (WebBridge.CanFullscreen)
+                AddCycleRow(c, "Display mode", out _fsVal, WebBridge.ToggleFullscreen);
+#else
             AddCycleRow(c, "Resolution", out _resVal, () => _settings.Data.resolutionIndex = (_settings.Data.resolutionIndex + 1) % SettingsManager.PresetResolutions.Length);
             AddCycleRow(c, "Display mode", out _fsVal, () => _settings.Data.fullscreen = !_settings.Data.fullscreen);
             AddCycleRow(c, "VSync", out _vsyncVal, () => _settings.Data.vsync = !_settings.Data.vsync);
             AddCycleRow(c, "Frame rate cap", out _fpsVal, () => _settings.Data.targetFpsIndex = (_settings.Data.targetFpsIndex + 1) % SettingsManager.FpsOptions.Length);
+#endif
             AddCycleRow(c, "Confetti & foil flakes", out _partVal, () => _settings.Data.particleDensity = (_settings.Data.particleDensity + 1) % 4);
             AddCycleRow(c, "Holo foil shimmer", out _shimmerVal, () => _settings.Data.foilShimmer = !_settings.Data.foilShimmer);
             AddSliderRow(c, "Lamp glow", 0f, 1f, _settings.Data.neonGlowIntensity, out _glowVal, v => _settings.Data.neonGlowIntensity = v);
@@ -207,7 +213,9 @@ namespace MidnightScratch
 
             _y = 178;
             AddSliderRow(c, "Stick cursor speed", 0.5f, 2.0f, _settings.Data.cursorSensitivity, out _sensVal, v => _settings.Data.cursorSensitivity = v);
+#if !UNITY_WEBGL  // browsers expose no motor control through the Input System
             AddCycleRow(c, "Rumble", out _rumbleVal, () => _settings.Data.gamepadRumble = !_settings.Data.gamepadRumble);
+#endif
             return c.gameObject;
         }
 
@@ -243,6 +251,17 @@ namespace MidnightScratch
             RefreshLabels();
         }
 
+#if UNITY_WEBGL
+        private bool _wasFullscreen;
+        private void Update()
+        {
+            // Fullscreen changes land asynchronously (and Esc can end it), so watch for them while open
+            if (!IsOpen || WebBridge.IsFullscreen == _wasFullscreen) return;
+            _wasFullscreen = !_wasFullscreen;
+            RefreshLabels();
+        }
+#endif
+
         public void Open()
         {
             RefreshLabels();
@@ -266,7 +285,7 @@ namespace MidnightScratch
 
             if (_qualVal != null) _qualVal.text = qNames[Mathf.Clamp(d.qualityLevel, 0, 3)];
             if (_resVal != null) _resVal.text = $"{res.x} x {res.y}";
-            if (_fsVal != null) _fsVal.text = d.fullscreen ? "Fullscreen" : "Windowed";
+            if (_fsVal != null) _fsVal.text = (WebBridge.IsWeb ? WebBridge.IsFullscreen : d.fullscreen) ? "Fullscreen" : "Windowed";
             if (_vsyncVal != null) _vsyncVal.text = d.vsync ? "On" : "Off";
             if (_fpsVal != null) _fpsVal.text = fps < 0 ? "Unlimited" : $"{fps} fps";
             if (_partVal != null) _partVal.text = pNames[Mathf.Clamp(d.particleDensity, 0, 3)];

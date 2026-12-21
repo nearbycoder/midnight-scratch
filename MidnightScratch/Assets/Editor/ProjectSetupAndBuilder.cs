@@ -231,8 +231,17 @@ namespace MidnightScratch.EditorTools
 
         public static void BuildWebGL()
         {
-            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
-            RunBuild(BuildTarget.WebGL, BuildTargetGroup.WebGL, Path.Combine(BuildsRoot, "WebGL"));
+            // GitHub Pages can't send Content-Encoding for prebuilt .gz files, so the loader unpacks them itself.
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.nameFilesAsHashes = true;   // a new deploy never mixes with cached old files
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.template = "PROJECT:MidnightScratch";
+            PlayerSettings.stripEngineCode = true;
+            bool splash = PlayerSettings.SplashScreen.show;
+            PlayerSettings.SplashScreen.show = false;        // the page's loader hands straight over to the title screen
+            try { RunBuild(BuildTarget.WebGL, BuildTargetGroup.WebGL, Path.Combine(BuildsRoot, "WebGL")); }
+            finally { PlayerSettings.SplashScreen.show = splash; AssetDatabase.SaveAssets(); }
         }
     }
 }

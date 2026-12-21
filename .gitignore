@@ -29,3 +29,6 @@ builds/
 __pycache__/
 *.pyc
 MidnightScratch/.utmp/
+
+# Burst scratch output from Web builds
+MidnightScratch/Data/
